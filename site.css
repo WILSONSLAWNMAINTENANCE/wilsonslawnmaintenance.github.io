@@ -142,3 +142,13 @@ footer p { margin: .3rem 0; }
   a.card:hover, .btn:hover { transform: translateY(-2px); }
   .scene * { transition: fill .5s ease, opacity .5s ease; }
 }
+
+/* The cookie in the corner (cookie/, my-template patterns/the-cookie): the business's lime, with a sturdier line,
+   and its card in the site's own card colours. */
+:root {
+  --cookie-dough: var(--tint); --cookie-edge: var(--accent); --cookie-chip: var(--deep); --cookie-line: 1.9;
+  --cookie-plate: color-mix(in srgb, var(--bg) 80%, transparent);
+  --cookie-bg: var(--card); --cookie-ink: var(--ink); --cookie-muted: var(--soft); --cookie-rule: var(--line);
+  --cookie-accent: var(--accent); --cookie-on-accent: var(--on-accent); --cookie-focus: var(--hot);
+  --cookie-font: var(--font); --cookie-radius: 12px; --cookie-backdrop: rgba(26, 46, 10, .45);
+}

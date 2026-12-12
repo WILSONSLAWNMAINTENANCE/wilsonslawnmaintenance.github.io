@@ -1,0 +1,36 @@
+/*
+ * What this site remembers: the one list of everything wilsonslawnmaintenance.github.io keeps on a visitor's
+ * device. It keeps nothing (the lawn page keeps a chosen month only in the address), so the list is empty and the
+ * card says so in one sentence, with no button. The cookie in the corner of every page shows it. The pattern, and
+ * the two rules: my-template patterns/the-cookie/README.md.
+ *
+ * Before this site keeps anything at all, the name goes here first, with an answer (wilsonslawn-remember), and
+ * python3 -I cookie/check-remembers.py . must still print ok.
+ */
+window.REMEMBERS = {
+  prefix: "wilsonslawn-",
+  address: "wilsonslawnmaintenance.github.io",
+
+  items: [],
+
+  /* The business's reading room is served at this same address, under its own path. */
+  beside: [
+    {
+      title: "Other pages at this address",
+      lead: "The reading room is served at this same address, under its own path. It keeps nothing on your device either.",
+    },
+  ],
+
+  /* Nothing here touches the browser's storage. */
+  writers: {},
+
+  /* Every file these pages need comes from this address. */
+  loadsFrom: [],
+
+  words: {
+    label: "What this site remembers",
+    title: "What this site remembers",
+    none: "This site keeps nothing on your device: nothing in the browser's storage, and no cookies. A month you pick on the lawn page lives only in the page's address.",
+    sent: "Nothing is sent anywhere. Every file these pages need comes from this address: there are no trackers, no forms and no cookies. The cookie in the corner is a drawing.",
+  },
+};
