@@ -1,94 +1,89 @@
 // Your lawn this month: a general calendar for cool-season lawns in south-central Pennsylvania.
 // Vanilla JS, no network, no storage. The month picked lives only in the address (#month=apr), so a link carries it.
-// The words are general on purpose: no products, no rates, no promises. Edit them here; the page needs no build.
+// The words are general on purpose: no products, no promises. Each point ends with the number of the public page it was
+// read on (24 December 2026); those pages are listed at the foot of lawn/index.html. Edit them here; the page needs no build.
 (function () {
   'use strict';
 
   var MONTHS = [
     { k: 'jan', name: 'January', when: 'Deep winter',
-      grass: ['The lawn is dormant. Let it rest.',
-        'Keep feet and tyres off frozen or frosty grass; it breaks easily and the marks show in spring.',
-        'Go easy with ice melt along walks and the drive; salt-burned strips at the lawn’s edge are common.'],
-      yard: ['A good month to have the mower blade sharpened and the mower looked over before spring.',
-        'Keep firewood stacked off the ground and a little away from the house.'],
+      grass: [['The lawn is resting. Keep off it when there is frost: the blades are brittle, and footprints can turn brown.', 8],
+        ['Do not feed it. Fertilizer does not belong on frozen ground.', 4],
+        ['Pile cleared snow in different places through the winter, not always on the same patch of grass.', 8]],
+      yard: [['A good month to have the mower blade sharpened and the deck scraped clean.', 8],
+        ['Store firewood off the ground, with only the top covered.', 9]],
       chips: ['Snow removal', 'Firewood'],
       look: { sky: '#dbe4ee', sun: .45, hill: '#a3ab93', crowns: 0, g1: '#a8a77e', g2: '#b8b68f', shrubs: '#5b6b3a', flowers: 0, leaves: 0, wood: 1, snow: 1, clouds: .95 } },
     { k: 'feb', name: 'February', when: 'Late winter',
-      grass: ['Still dormant. Stay off it while it is frozen or soggy.',
-        'On a mild, dry day, pick up the sticks and debris that came down over winter.',
-        'Notice where water sits after a thaw: low spots are worth remembering in spring.'],
-      yard: ['Plan beds and plantings for spring while there is time.'],
+      grass: [['Still resting. The same rule about frost holds.', 8],
+        ['Late winter is a good time to spread lime, if a soil test asks for it.', 1],
+        ['Thin patches can be overseeded from late winter on, as long as the seed touches soil.', 1]],
+      yard: [['Sweep up spare salt along the drive and use it again.', 7]],
       chips: ['Snow removal', 'Firewood'],
       look: { sky: '#dde6ef', sun: .55, hill: '#a3ab93', crowns: 0, g1: '#a2a678', g2: '#b4b78b', shrubs: '#5b6b3a', flowers: 0, leaves: 0, wood: 1, snow: .85, clouds: .9 } },
     { k: 'mar', name: 'March', when: 'Early spring',
-      grass: ['The grass greens up as the soil warms, often later in the month.',
-        'Wait until the ground is firm before raking or walking on it much; wet spring soil packs down.',
-        'Lightly rake matted or flattened patches so air can get in.',
-        'If you use a crabgrass preventer, it usually goes down around when the forsythia blooms, often late March into April here.'],
-      yard: ['Clear leaves and winter debris out of the beds, and edge them before fresh mulch goes down.'],
+      grass: [['If you use a crabgrass preventer, Penn State’s dates are March 15 to April 15 in the southeast of the state, and April 1 to May 1 in most other parts. York County sits near the line between them.', 1],
+        ['Core aeration can start in early spring, while it is cool. It may bring weed seeds up.', 1]],
+      yard: [['Many gardeners mulch in spring. Rake out the old first if the layer is already deep.', 6]],
       chips: ['Mulch beds', 'Landscaping'],
       look: { sky: '#d3ebf6', sun: .8, hill: '#8fae6c', crowns: .45, crownFill: '#9ac25e', g1: '#86a856', g2: '#9cbc68', shrubs: '#4d6b22', flowers: 0, leaves: 0, wood: 0, snow: 0, clouds: .9 } },
     { k: 'apr', name: 'April', when: 'Spring',
-      grass: ['Mowing season starts. Never cut more than a third of the blade at once.',
-        'Keep the mower high, around three inches or more: taller grass shades out weeds.',
-        'Leave the clippings on the lawn. They break down quickly and feed it.'],
-      yard: ['Fresh mulch, about two to three inches deep, pulled back from tree trunks and stems rather than piled against them.'],
+      grass: [['Mowing starts when the grass grows. Never take off more than a third of the plant at once.', 2],
+        ['Leave the clippings on the lawn. They feed it.', 2],
+        ['If you feed in spring, mid to late spring is the time.', 1]],
+      yard: [['Keep mulch to three or four inches in beds. Round a tree, two to four inches, and three or four inches clear of the trunk.', 6]],
       chips: ['Mowing', 'Mulch beds', 'Landscaping'],
       look: { sky: '#cdeefb', sun: 1, hill: '#7fac4f', crowns: 1, crownFill: '#6fa83a', g1: '#5f9e2d', g2: '#79b843', shrubs: '#3f6212', flowers: 1, leaves: 0, wood: 0, snow: 0, clouds: .9 } },
     { k: 'may', name: 'May', when: 'Late spring',
-      grass: ['The fastest growth of the year: mowing every week is common, sometimes more.',
-        'Keep the blade sharp; a dull blade tears the grass and leaves brown, ragged tips.',
-        'Mow when the grass is dry.'],
-      yard: ['Planting season for most shrubs and flowers. Water new plantings while they settle in.'],
+      grass: [['The fastest growth of the year. You may need to mow more than once a week.', 1],
+        ['Keep the blade sharp. A dull one damages the grass.', 2]],
+      yard: [['Planting a tree or a shrub? Ask 811 to mark buried lines at least three business days before you dig.', 10]],
       chips: ['Mowing', 'Mulch beds', 'Landscaping'],
       look: { sky: '#c4ecfb', sun: 1, hill: '#6fa045', crowns: 1, crownFill: '#4d7c0f', g1: '#4d8f1f', g2: '#68a92f', shrubs: '#3f6212', flowers: 1, leaves: 0, wood: 0, snow: 0, clouds: .8 } },
     { k: 'jun', name: 'June', when: 'Early summer',
-      grass: ['Raise the mower a notch as the heat arrives, to around three and a half to four inches.',
-        'If you water, water deeply and less often: about an inch a week, rain included, early in the morning.',
-        'Growth slows in the heat, so mowing can too.'],
-      yard: ['Keep an eye on new plantings in dry weeks; mulch helps beds hold moisture.'],
+      grass: [['As summer begins, raise the mower to three inches or more. Taller grass holds up better in heat and leaves less room for weeds.', 2],
+        ['Let the clippings lie.', 2]],
+      yard: [['Look at the mulch round the trees. A pile against the trunk is a threat to the tree.', 6]],
       chips: ['Mowing', 'Landscaping'],
       look: { sky: '#bfe6fb', sun: 1, hill: '#669a3e', crowns: 1, crownFill: '#3f6212', g1: '#3f7f17', g2: '#58992a', shrubs: '#365314', flowers: .7, leaves: 0, wood: 0, snow: 0, clouds: .6 } },
     { k: 'jul', name: 'July', when: 'High summer',
-      grass: ['Cool-season grass slows right down in the heat. In a dry spell it may turn tan and go dormant; it usually greens up again when the rain and cooler nights come back.',
-        'Keep traffic off a stressed, browning lawn.',
-        'Seeding and feeding wait for late summer and fall.'],
-      yard: ['Water beds and new plantings during dry spells, early in the day.'],
+      grass: [['In a long hot, dry spell bluegrass and fine fescue go half asleep. They usually recover when it is cooler and wetter.', 3],
+        ['In a drought, let the mower rest until the grass grows again after rain.', 1],
+        ['Do not feed a lawn that has gone dormant.', 4]],
+      yard: [['Wood for this winter should be split and drying by now: it needs at least six months.', 9]],
       chips: ['Mowing'],
       look: { sky: '#c9e4f2', sun: 1, hill: '#83954a', crowns: 1, crownFill: '#3f6212', g1: '#6f8f2e', g2: '#88a443', shrubs: '#365314', flowers: .4, leaves: 0, wood: 0, snow: 0, clouds: .35 } },
     { k: 'aug', name: 'August', when: 'Late summer',
-      grass: ['Keep mowing high through the heat.',
-        'Brown patches that stay brown after a good rain are worth a closer look.',
-        'Late August opens the best window of the year for seeding cool-season grass here; it runs into September.'],
-      yard: ['A good time to plan any fall landscaping.'],
+      grass: [['Late summer to early fall is usually the best time to start a lawn from seed.', 1],
+        ['It is also a time to feed and to aerate, once the heat breaks.', 1]],
+      yard: [['A soil test now tells you whether fall lime is needed.', 1]],
       chips: ['Mowing', 'Landscaping'],
       look: { sky: '#c8e3f3', sun: 1, hill: '#869a4c', crowns: 1, crownFill: '#3f6212', g1: '#7a9235', g2: '#91a84a', shrubs: '#365314', flowers: .3, leaves: 0, wood: 0, snow: 0, clouds: .45 } },
     { k: 'sep', name: 'September', when: 'The lawn’s best month',
-      grass: ['Warm soil and cooler nights: the best time of year to seed, overseed or core-aerate a cool-season lawn.',
-        'Many lawns here get their main feeding in the fall, if they are fed at all.',
-        'Keep new seed moist until it is up and growing.'],
-      yard: ['Fall is a good season for planting trees and shrubs, too.'],
+      grass: [['The lawn’s second spring. Seed, overseed and aerate while the soil is warm and the nights are cool.', 1],
+        ['Keep mowing for as long as the grass grows.', 1]],
+      yard: [['Fall is the preferred time to spread lime, if a soil test asks for it.', 1]],
       chips: ['Mowing', 'Landscaping'],
       look: { sky: '#c9e9f7', sun: .95, hill: '#71a046', crowns: 1, crownFill: '#4d7c0f', g1: '#4f8a22', g2: '#67a334', shrubs: '#3f6212', flowers: .5, leaves: 0, wood: 0, snow: 0, clouds: .7 } },
     { k: 'oct', name: 'October', when: 'Fall',
-      grass: ['Keep mowing for as long as the grass is growing.',
-        'Don’t let fallen leaves smother the lawn: mow over them to chop them fine, or rake them off.',
-        'A thick mat of leaves left all winter often means bare spots in spring.'],
-      yard: ['Firewood season. Seasoned, dry wood burns cleaner and hotter than green wood.'],
+      grass: [['Do not seed much later than the middle of the month in most of Pennsylvania.', 1],
+        ['Mow over fallen leaves while they are dry and thin on the ground. Shredded leaves up to half an inch deep do the lawn good.', 5]],
+      yard: [['Spare shredded leaves make a mulch for beds, two to four inches deep.', 5],
+        ['Wood burns best when it is under 20 percent moisture.', 9]],
       chips: ['Mowing', 'Firewood'],
       look: { sky: '#d8e9f1', sun: .85, hill: '#8f9c55', crowns: 1, crownFill: '#d97706', g1: '#5a8a2a', g2: '#72a03b', shrubs: '#4d5f1f', flowers: 0, leaves: 1, wood: 1, snow: 0, clouds: .8 } },
     { k: 'nov', name: 'November', when: 'Late fall',
-      grass: ['Growth slows to a stop; the last mow of the year usually comes this month.',
-        'Get the last of the leaves off before the snow.'],
-      yard: ['Clean the mower before it is put away for winter.',
-        'Stack firewood off the ground and under cover.'],
+      grass: [['A last feeding, if you give one, goes down around the time of the last mow.', 4],
+        ['Clear off leaves that are too thick to shred before winter. They invite snow mold.', 8]],
+      yard: [['Drain or treat old fuel and clean the mower before it is put away.', 8],
+        ['Store firewood off the ground, with only the top covered.', 9]],
       chips: ['Firewood'],
       look: { sky: '#dfe6ea', sun: .6, hill: '#97a173', crowns: .55, crownFill: '#9a3412', g1: '#6f8a3c', g2: '#839c4c', shrubs: '#4d5f1f', flowers: 0, leaves: .8, wood: 1, snow: 0, clouds: .95 } },
     { k: 'dec', name: 'December', when: 'Winter',
-      grass: ['Dormant again. Stay off it when it is frozen.',
-        'Mark the edges of the drive and walks before the first big snow, so shovels and plows stay off the grass.',
-        'Use ice melt sparingly near the lawn and the beds.'],
-      yard: ['Keep firewood dry and close enough to the door to reach easily in the snow.'],
+      grass: [['Resting again. Keep off it when there is frost.', 8],
+        ['Shovel before you salt, and use about a handful to a square yard.', 7]],
+      yard: [['Keep rock salt 5 to 10 feet from plants that are sensitive to it.', 7],
+        ['Snow on the way? <a href="/snow/">Ready for snow</a> has the rest.', 0]],
       chips: ['Snow removal', 'Firewood'],
       look: { sky: '#e2e8f0', sun: .45, hill: '#a3ab93', crowns: 0, g1: '#a8a77e', g2: '#b8b68f', shrubs: '#5b6b3a', flowers: 0, leaves: 0, wood: 1, snow: 1, clouds: .95 } }
   ];
@@ -107,7 +102,11 @@
   function list(id, items) {
     var ul = $(id);
     ul.textContent = '';
-    items.forEach(function (t) { var li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
+    items.forEach(function (t) { // [the words, the number of its source at the foot of the page, or 0]
+      var li = document.createElement('li');
+      li.innerHTML = t[0] + (t[1] ? ' <a class="src" href="#s' + t[1] + '" aria-label="Source ' + t[1] + '">' + t[1] + '</a>' : '');
+      ul.appendChild(li);
+    });
   }
 
   function show(i, writeAddress) {
@@ -168,5 +167,5 @@
     e.preventDefault();
   });
   show(fromAddress(), false);
-  window.addEventListener('hashchange', function () { show(fromAddress(), false); });
+  window.addEventListener('hashchange', function () { if (/month=/.test(location.hash)) show(fromAddress(), false); });
 })();

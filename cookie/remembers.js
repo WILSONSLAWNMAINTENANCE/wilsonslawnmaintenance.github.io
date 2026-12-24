@@ -56,6 +56,6 @@ window.REMEMBERS = {
     label: "What this site remembers",
     title: "What this site remembers",
     none: "This site keeps nothing on your device: nothing in the browser's storage, and no cookies. A month you pick on the lawn page lives only in the page's address.",
-    sent: "Nothing is sent anywhere. Every file these pages need comes from this address: there are no trackers, no forms and no cookies. The cookie in the corner is a drawing.",
+    sent: "Nothing is sent anywhere. Every file these pages need comes from this address: there are no trackers and no cookies, and nothing you pick on the work page leaves it. The cookie in the corner is a drawing.",
   },
 };
