@@ -19,7 +19,7 @@
 
 ## <img src="assets/icons/compass.svg" width="24" height="24" alt=""> TL;DR
 
-1. <img src="assets/icons/sprout.svg" width="16" height="16" alt=""> **What this is.** A small website for Wilson's Lawn Maintenance, at [wilsonslawnmaintenance.github.io](https://wilsonslawnmaintenance.github.io/). Three pages, nothing to sign in to.
+1. <img src="assets/icons/sprout.svg" width="16" height="16" alt=""> **What this is.** A small website for Wilson's Lawn Maintenance, at [wilsonslawnmaintenance.github.io](https://wilsonslawnmaintenance.github.io/). Four pages, nothing to sign in to.
 2. <img src="assets/icons/users-round.svg" width="16" height="16" alt=""> **Who it is for.** Customers (how to reach Jeff, and a month-by-month lawn card) and the crew (what to read first).
 3. <img src="assets/icons/footprints.svg" width="16" height="16" alt=""> **Do this first.** Open [your lawn this month](https://wilsonslawnmaintenance.github.io/lawn/).
 
@@ -34,6 +34,7 @@ nothing changes: people call **(717) 825-8432**, email **Wilsonj84321@gmail.com*
 | [`/`](https://wilsonslawnmaintenance.github.io/) | Who the business is, how to reach it, and the way to the reading room, the procedures and the decks |
 | [`/lawn/`](https://wilsonslawnmaintenance.github.io/lawn/) | Your lawn this month: a card for each month in south-central Pennsylvania, with a picture that changes with the season. Plainly general, not advice |
 | [`/employees/`](https://wilsonslawnmaintenance.github.io/employees/) | The check-in for the crew: five things to read in order, the procedures, and how to ask for access. No sign-in, no forms |
+| [`/give/`](https://wilsonslawnmaintenance.github.io/give/) | How to book the business, and a place kept for anyone who would simply like to give. It takes no order and no payment |
 | `404.html` | A friendly wrong turn, with the way back |
 
 ## <img src="assets/icons/layers.svg" width="24" height="24" alt=""> How it is built
@@ -42,6 +43,7 @@ nothing changes: people call **(717) 825-8432**, email **Wilsonj84321@gmail.com*
 - **One stylesheet,** [`site.css`](./site.css), in the business's greens (`365314`, `4d7c0f`, `65a30d`) with a dark mode that follows the visitor's device.
 - **Icons are [Lucide](https://lucide.dev) (ISC),** written into each page as inline SVG.
 - **The lawn card's words** live in [`lawn/lawn.js`](./lawn/lawn.js), one block per month: change a sentence there and push. They stay general on purpose: no products, no rates, no promises. The page points to [Penn State Extension](https://extension.psu.edu/) for anyone who wants the full guides.
+- **The give page** is written from one file, [`give/give.json`](./give/give.json), by [`give/write-give.py`](./give/write-give.py); the link in the foot of every page opens the same words as a window ([`give/give.js`](./give/give.js)). Change a word in `give.json`, run `python3 -I give/write-give.py`, then the same with `--check`. The rule at the top of that file does not bend: only Jeff supplies a way to give, and each line names the page it was read on and the day.
 - **Look before you push:** `python3 -m http.server` in this folder, then open `http://localhost:8000/`.
 
 ## <img src="assets/icons/shield-check.svg" width="24" height="24" alt=""> What it never does

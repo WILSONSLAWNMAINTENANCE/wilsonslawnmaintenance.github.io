@@ -1,0 +1,45 @@
+{
+  "_rule": "The rule, first: a way to give or to support is written here ONLY if the owner publishes it on a public page of their own, and a person has read that page and wrote down its address and the day. No helper supplies, invents or guesses a wallet address, a payment handle, a payment link or a code. Where the owner publishes none, the place is kept and says so. Nothing here reads as an ask. After a change: python3 -I give/write-give.py",
+  "owner_pages": [
+    "https://www.facebook.com/WilsonslawnmaintenancePA",
+    "https://wilsonslawnmaintenance.github.io/"
+  ],
+  "title": "Hire the business, or simply give",
+  "lead": "How to book Wilson's Lawn Maintenance, the way it has always been done, and a place kept for anyone who would simply like to give. Nothing is asked of anyone here.",
+  "parts": [
+    {
+      "title": "Hire the business",
+      "text": "To book a job or ask a question, call or message the business directly.",
+      "ways": [
+        {
+          "name": "Call",
+          "text": "The number on this site's front page.",
+          "label": "(717) 825-8432",
+          "href": "tel:+17178258432",
+          "read": {
+            "before": "As given on",
+            "page": "https://wilsonslawnmaintenance.github.io/",
+            "name": "this site's front page",
+            "day": "24 December 2026"
+          }
+        },
+        {
+          "name": "Message the business on Facebook",
+          "quote": "Wilson’s Lawn Maintenance specializes in lawn care/maintenance and landscaping in York County and surrounding areas.",
+          "label": "Wilson's Lawn Maintenance on Facebook",
+          "href": "https://www.facebook.com/WilsonslawnmaintenancePA/",
+          "read": {
+            "page": "https://www.facebook.com/WilsonslawnmaintenancePA/",
+            "name": "the business's Facebook page",
+            "day": "24 December 2026"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Simply give",
+      "kept": "Some people like to give without buying anything. No way to do that has been published by Wilson's Lawn Maintenance. If Jeff ever publishes one, it goes here, and only Jeff can supply it."
+    }
+  ],
+  "foot": "This site takes no order and no payment, and holds nothing. Jobs are arranged directly with the business."
+}
