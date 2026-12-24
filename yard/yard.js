@@ -506,7 +506,7 @@
 
   /* ---- the words round it ---- */
   var SAY = {
-    winter: { did: 'cleared', thing: 'Drive and walk', rest: 'Plow the rest', again: 'Let it snow again', end: 'The drive and the walk are clear.' },
+    winter: { did: 'cleared', thing: 'Snow', rest: 'Plow the rest', again: 'Let it snow again', end: 'The drive and the walk are clear.' },
     spring: { did: 'mown', thing: 'Lawn', rest: 'Mow the rest', again: 'Let it grow back', end: 'First cut of the year, done.' },
     summer: { did: 'mown', thing: 'Lawn', rest: 'Mow the rest', again: 'Let it grow back', end: 'All striped.' },
     fall: { did: 'mown', thing: 'Lawn', rest: 'Mow the rest', again: 'Let the leaves fall again', end: 'Leaves mown in, and the lawn is striped.' }

@@ -186,7 +186,7 @@ footer p { margin: .3rem 0; }
 .yard-plain svg { display: block; width: 100%; height: 60vh; }
 .yard-bar { display: none; background: var(--bg); border-bottom: 1px solid var(--line); padding: .7rem max(16px, calc(50% - 31rem)); grid-template-columns: minmax(9rem, 1fr) auto auto; gap: .5rem 1.2rem; align-items: center; }
 .is-ready .yard-bar { display: grid; }
-.yard-count { font-weight: 800; font-size: 1.05rem; }
+.yard-count { white-space: nowrap; font-weight: 800; font-size: 1.05rem; }
 .yard-track { display: block; height: 6px; margin-top: .3rem; border-radius: 3px; background: var(--line); overflow: hidden; }
 #yard-fill { display: block; height: 100%; background: var(--hot); transform: scaleX(0); transform-origin: 0 50%; }
 .yard-do { display: flex; flex-wrap: wrap; gap: .4rem; }
