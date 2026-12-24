@@ -31,6 +31,10 @@ people. Everything the Lovable draft of 2026 said about the business that no pag
 reviews, staff, years, customer counts, prices, licence, insurance, guarantees and service areas. Only its shape is
 used: the service pages, and the questions in its quote form.
 
+## The Spanish pages
+
+Everything under `/es/` was translated from the English pages by an AI helper (Claude Code) on 24 December 2026. **No person has reviewed it yet**, and each page says so. The business wrote its words in English; where a Spanish page shows them in quotation marks, they are a translation. The titles of the source pages stay in English.
+
 ## The guides
 
 `/lawn/`, `/snow/` and `/hire/` list the public page behind each point, at the foot of the page. Each tip on `/ride/` is taken from the lawn or snow guide and links to it.

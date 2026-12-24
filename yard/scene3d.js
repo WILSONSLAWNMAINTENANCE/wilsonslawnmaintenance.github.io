@@ -365,7 +365,7 @@
     function farLand() { // the hills of southern York County, all round; it dips out of sight under the ground's own mesh
       var m = new Mesh(), xs = [], zs = [], f = o.flat || { x0: o.x0, x1: o.x1, z0: o.z0, z1: o.z1 }, e = 0, d = 3, a, b;
       while (e < 420) { xs.push(f.x1 + e); xs.unshift(f.x0 - e); zs.push(f.z1 + e); if (o.wrap || e < 14) zs.unshift(f.z0 - e); e += d; d *= 1.17; } xs.push(f.x0 + .5, f.x1 - .5); zs.push(f.z0 + .5, f.z1 - .5); function up(a, b) { return a - b; } xs.sort(up); zs.sort(up);
-      function h(x, z) { if (x > f.x0 && x < f.x1 && z > f.z0 && z < f.z1) return -1.6; var out = Math.max(f.x0 - x, x - f.x1, z - f.z1, f.z0 - z, 0), g = step01(o.near || 14, 170, out); return (season === 'winter' ? .2 : -.02) + g * (9 + 6 * Math.sin(x / 47 + 1.2) + 5 * Math.sin(x / 23 + z / 61) + 4 * Math.sin(z / 37 + 2)) + g * out * .03; }
+      function h(x, z) { if (x > f.x0 && x < f.x1 && z > f.z0 && z < f.z1) return -1.6; var out = Math.max(f.x0 - x, x - f.x1, z - f.z1, f.z0 - z, 0), g = step01(o.near || 14, 170, out); return (season === 'winter' ? .2 : -.02) + (o.hills || 1) * g * (9 + 6 * Math.sin(x / 47 + 1.2) + 5 * Math.sin(x / 23 + z / 61) + 4 * Math.sin(z / 37 + 2) + out * .03); }
       function n(x, z) { var q = 2; if (x > f.x0 - 1 && x < f.x1 + 1 && z < f.z1 + 1) return [0, 1, 0]; return norm([h(x - q, z) - h(x + q, z), 2 * q, h(x, z - q) - h(x, z + q)]); }
       for (b = 0; b < zs.length - 1; b++) for (a = 0; a < xs.length - 1; a++) [[a, b], [a, b + 1], [a + 1, b + 1], [a, b], [a + 1, b + 1], [a + 1, b]].forEach(function (t) { var x = xs[t[0]], z = zs[t[1]]; m.vert([x, h(x, z), z], n(x, z), [1, 1, 1], M.land); });
       m.h = h; return m;

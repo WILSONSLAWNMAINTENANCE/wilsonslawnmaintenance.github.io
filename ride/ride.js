@@ -7,7 +7,7 @@
   if (!box || !D) return;
   var doc = document.documentElement, calmQ = window.matchMedia('(prefers-reduced-motion: reduce)'), darkQ = window.matchMedia('(prefers-color-scheme: dark)');
   var ES = (doc.getAttribute('lang') || 'en').slice(0, 2) === 'es';
-  var T = ES ? { snowOff: 'Parar la nevada', snowOn: 'Que siga nevando', on: 'Seguir', start: 'Arrancar', going: 'En marcha…', snow: 'Ahora la nieve', lawn: 'Ahora el césped', quote: 'Prepara tu cotización', step: 'Paso {a} de {b}', still: 'Este dispositivo pide menos movimiento, así que el paseo se muestra parada por parada, sin moverse.' }
+  var T = ES ? { snowOff: 'Parar la nevada', snowOn: 'Que siga nevando', on: 'Seguir', start: 'Arrancar', going: 'En marcha…', snow: 'Ahora la nieve', lawn: 'Ahora el césped', quote: 'Prepare su cotización', step: 'Paso {a} de {b}', still: 'Este dispositivo pide menos movimiento, así que el paseo se muestra parada por parada, sin moverse.' }
     : { snowOff: 'Stop the snowfall', snowOn: 'Start the snowfall', on: 'Drive on', start: 'Start driving', going: 'Driving…', snow: 'Now the snow', lawn: 'Now the lawn', quote: 'Get ready for a quote', step: 'Step {a} of {b}', still: 'This device asks for less motion, so the ride is shown stop by stop, standing still.' };
   function dark() { var t = doc.getAttribute('data-theme'); return t ? t === 'dark' : darkQ.matches; }
   function calm() { return calmQ.matches; }

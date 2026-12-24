@@ -532,7 +532,7 @@
   }
   function openScene() {
     if (tried) return scene; tried = true;
-    if (window.Scene3D && realCanvas) scene = window.Scene3D.make(realCanvas, { x0: X0, x1: X1, z0: Z0, z1: Z1, zones: layout, stand: stand, tufts: 90000 });
+    if (window.Scene3D && realCanvas) scene = window.Scene3D.make(realCanvas, { x0: X0, x1: X1, z0: Z0, z1: Z1, zones: layout, stand: stand, tufts: 90000, hills: .55 });
     if (scene) realCanvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); scene = null; setLook('blocks', false); lookButtons(); });
     return scene;
   }
@@ -582,7 +582,7 @@
     fall: { did: 'mown', thing: 'Lawn', rest: 'Mow the rest', again: 'Let the leaves fall again', end: 'Leaves mown in, and the lawn is striped.' }
   };
   var T = ES ? {
-    snowOff: 'Parar la nevada', snowOn: 'Que siga nevando', truck: 'Ahora conduces la camioneta, en la entrada.', blower: 'Ahora llevas la sopladora de nieve, en el camino.', still: 'Se muestra terminado y quieto, porque este dispositivo pide menos movimiento.',
+    snowOff: 'Parar la nevada', snowOn: 'Que siga nevando', truck: 'Ahora conduce la camioneta, en la entrada.', blower: 'Ahora lleva la sopladora de nieve, en el camino.', still: 'Se muestra terminado y quieto, porque este dispositivo pide menos movimiento.',
     label: { winter: 'El patio bajo la nieve. Las flechas o W A S D conducen la camioneta; la barra espaciadora cambia entre la camioneta y la sopladora de nieve.', spring: 'El patio en primavera. Las flechas o W A S D conducen la podadora.', summer: 'El patio en verano. Las flechas o W A S D conducen la podadora.', fall: 'El patio en otoño. Las flechas o W A S D conducen la podadora.' }
   } : {
     snowOff: 'Stop the snowfall', snowOn: 'Start the snowfall', truck: 'Driving the truck, on the drive.', blower: 'Walking the snow blower, on the walk.', still: 'Shown finished and still, because this device asks for less motion.',

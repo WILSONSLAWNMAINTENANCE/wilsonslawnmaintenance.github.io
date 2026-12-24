@@ -291,7 +291,7 @@ kbd { display: inline-block; min-width: 1.6em; margin: 0 .1em; padding: 0 .35em;
 .show-wall li.lead { grid-column: span 2; grid-row: span 2; }
 .show-wall a { position: relative; display: block; height: 100%; overflow: hidden; border-radius: 8px; color: #fff; }
 .show-wall img { display: block; width: 100%; height: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
-.show-wall span { position: absolute; inset: auto 0 0; padding: 1.8rem .8rem .55rem; background: linear-gradient(transparent, rgba(10, 18, 4, .82) 62%); font-weight: 700; font-size: .95rem; line-height: 1.2; }
+.show-wall span { position: absolute; inset: auto 0 0; padding: .5rem .8rem .55rem; background: rgba(12, 18, 7, .84); font-weight: 700; font-size: .95rem; line-height: 1.2; }
 .show-wall .lead span { font-size: 1.2rem; }
 .show-wall a:focus-visible { outline-offset: -4px; outline-color: #fff; box-shadow: 0 0 0 3px var(--hot); }
 @media (max-width: 900px) { .show-wall { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -368,3 +368,10 @@ html { scroll-padding: 5rem 0 calc(var(--foot-h) + 1rem); }
 @media (prefers-reduced-motion: no-preference) { .cue .i { animation: cue 1.8s ease-in-out infinite; } }
 @keyframes cue { 50% { transform: translateY(3px); } }
 @media print { .foot-bar, .cue { display: none; } body { padding-bottom: 0; } }
+
+/* the Spanish pages say at the top that nobody has reviewed the translation yet (es/write-es.py) */
+.es-note { margin: 0; padding: .35rem max(16px, calc(50% - 31rem)); background: var(--tint); color: var(--ink); font-size: .86rem; line-height: 1.4; }
+.foot-links .foot-lang { color: var(--ink); }
+[lang="es"] .yard h1 { font-size: clamp(1.9rem, 3.7vw, 3.4rem); }
+@media (min-width: 901px) { [lang="es"] .yard-canvas { height: clamp(320px, calc(100svh - 478px), 860px); } }
+@media (min-width: 761px) { [lang="es"] .ride-stage { height: clamp(320px, calc(100svh - 346px), 900px); } }

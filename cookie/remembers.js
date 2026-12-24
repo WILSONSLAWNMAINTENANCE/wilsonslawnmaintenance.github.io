@@ -65,6 +65,54 @@ window.REMEMBERS = {
   /* Every file these pages need comes from this address. */
   loadsFrom: [],
 
+  /* The Spanish pages (/es/). Translated by an AI helper, not yet reviewed by a person. */
+  i18n: {
+    es: {
+      words: {
+        lead: "Lo que este sitio guarda se queda en este dispositivo, en el almacenamiento propio de este navegador, con los nombres de abajo. No hay cookies, y el mes que elija en la página del césped vive solo en la dirección de la página.",
+        sent: "Nada se envía a ningún lado. Todos los archivos de estas páginas vienen de esta dirección: no hay rastreadores ni cookies, y nada de lo que elija en la página de trabajos sale de ella. La galleta del rincón es un dibujo.",
+      },
+      items: {
+        "wilsonslawn-look": { name: "Cómo se dibuja el patio", text: "Real o Bloques, el último que presionó bajo el patio de la portada. Se guarda solo cuando presiona uno." },
+        "wilsonslawn-remember": { name: "Su respuesta", text: "Se guarda solo si le pide a este sitio que no recuerde: la palabra “no”." },
+        "wilsonslawn-astrolog": { name: "Cómo se ven esas páginas", text: "El esquema, el movimiento y el contraste que eligió allí, y que ya vio su bienvenida." },
+        "wilsonslawn-astrolog:visits": { name: "La última visita allí", text: "Cuándo se abrieron esas páginas por última vez en este dispositivo, para mostrar qué hay de nuevo." },
+        "wilsonslawn-astrolog:remember": { name: "La respuesta dada allí", text: "Se guarda solo si les pide a esas páginas que no recuerden: la palabra “no”." },
+      },
+      beside: [
+        {
+          title: "Lo que guarda el registro de cambios",
+          lead: "El registro de cambios (el AstroLog, en inglés) es un grupo de páginas aparte en esta misma dirección, así que lo que guarda está en el mismo almacenamiento. Guarda estas tres cosas solo cuando usted elige algo allí.",
+          items: [
+            {
+              key: "wilsonslawn-astrolog",
+              name: "How those pages look",
+              text: "The scheme, motion and contrast you chose there, and that you have seen its welcome.",
+              shown: false,
+            },
+            {
+              key: "wilsonslawn-astrolog:visits",
+              name: "The last visit there",
+              text: "When those pages were last opened on this device, so they can show what is new since.",
+              shown: false,
+            },
+            {
+              key: "wilsonslawn-astrolog:remember",
+              name: "The answer given there",
+              text: "Kept only if you ask those pages not to remember: the one word “no”.",
+              shown: true,
+            },
+          ],
+          caveat: "El botón de abajo es para la lista propia de este sitio. El registro de cambios tiene su propia galleta, con su propio botón.",
+        },
+        {
+          title: "Otras páginas en esta dirección",
+          lead: "La sala de lectura está en esta misma dirección, bajo su propia ruta. Tampoco guarda nada en su dispositivo.",
+        },
+      ],
+    },
+  },
+
   words: {
     label: "What this site remembers",
     title: "What this site remembers",
