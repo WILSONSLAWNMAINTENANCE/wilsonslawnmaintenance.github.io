@@ -152,3 +152,10 @@ footer p { margin: .3rem 0; }
   --cookie-accent: var(--accent); --cookie-on-accent: var(--on-accent); --cookie-focus: var(--hot);
   --cookie-font: var(--font); --cookie-radius: 12px; --cookie-backdrop: rgba(26, 46, 10, .45);
 }
+
+/* The give page and its window (give/, my-template patterns/give-page-and-window), in the site's own card colours. */
+:root {
+  --give-bg: var(--card); --give-ink: var(--ink); --give-soft: var(--soft); --give-rule: var(--line);
+  --give-accent: var(--accent); --give-focus: var(--hot); --give-radius: 14px; --give-backdrop: rgba(26, 46, 10, .45);
+}
+.give-kept { border-color: var(--hot); }
