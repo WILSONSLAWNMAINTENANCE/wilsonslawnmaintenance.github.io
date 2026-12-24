@@ -218,6 +218,43 @@ kbd { display: inline-block; min-width: 1.6em; margin: 0 .1em; padding: 0 .35em;
   .yard-do { justify-content: flex-end; }
 }
 
+/* ---- the ride (ride/ride.js) ---- */
+.ride-page { max-width: none; padding: 0 0 56px; }
+.ride-top { display: flex; align-items: center; gap: .3rem 1.2rem; padding: .7rem max(16px, calc(50% - 31rem)); }
+.ride-top h1 { margin: 0; font-size: clamp(1.6rem, 3.4vw, 2.3rem); white-space: nowrap; }
+.ride-top p { margin: 0; flex: 1; color: var(--soft); line-height: 1.35; }
+.ride-top .btn { flex: none; }
+.ride-stage { position: relative; display: none; height: clamp(340px, calc(100svh - 285px), 900px); background: var(--tint); }
+.is-on .ride-stage { display: block; }
+.ride-stage:focus-visible { outline: 4px solid var(--sun); outline-offset: -4px; }
+.ride-canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; visibility: hidden; }
+.ride[data-half="lawn"] #ride-lawn, .ride[data-half="snow"] #ride-snow { visibility: visible; }
+.ride-words { position: absolute; left: max(16px, calc(50% - 31rem)); top: 16px; width: min(22rem, calc(100% - 32px)); padding: .8rem 1rem .9rem; border-radius: 10px; background: var(--card); color: var(--ink); box-shadow: var(--shadow); }
+.ride-words h3 { font-size: 1.45rem; line-height: 1.1; margin: .1rem 0 .35rem; }
+.ride-words p { margin: 0; line-height: 1.4; }
+.ride-words .ride-step, .ride-words .ride-tip { color: var(--soft); font-size: .92rem; }
+.ride-words .ride-tip { margin-top: .5rem; }
+.ride-bar { display: none; grid-template-columns: auto minmax(8rem, 1fr) auto; gap: .6rem 1.4rem; align-items: center; padding: .7rem max(16px, calc(50% - 31rem)); border-bottom: 1px solid var(--line); }
+.is-on .ride-bar { display: grid; }
+.ride-bar .yard-help { grid-column: 1 / -1; max-width: none; }
+.ride-steps { position: relative; display: flex; justify-content: space-between; align-items: center; }
+.ride-steps button { position: relative; width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--line); background: var(--card); color: var(--ink); font: 700 .95rem/1 var(--font); cursor: pointer; }
+.ride-steps button[aria-current] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.ride-track { position: absolute; left: 20px; right: 20px; top: 50%; height: 4px; margin-top: -2px; background: var(--line); }
+#ride-fill { display: block; height: 100%; background: var(--hot); transform: scaleX(0); transform-origin: 0 50%; }
+.ride-do { display: flex; flex-wrap: wrap; gap: .4rem; justify-content: flex-end; }
+.ride:not([data-half="snow"]) #ride-pause, .ride.is-still #ride-pause, .ride-do [hidden] { display: none; }
+.ride-do .btn[disabled] { opacity: .5; cursor: default; }
+.ride-list { max-width: 46rem; margin: 0 auto; padding: 0 16px; }
+.ride-h { font-size: 1.15rem; margin-top: 1.6rem; }
+.ride-page + footer, .ride-page footer { max-width: 64rem; margin-left: auto; margin-right: auto; padding-left: 16px; padding-right: 16px; }
+@media (max-width: 760px) {
+  .ride-top { flex-wrap: wrap; } .ride-top h1 { flex: 1; } .ride-top p { order: 3; flex-basis: 100%; }
+  .ride-stage { height: auto; padding-top: clamp(260px, 42svh, 420px); } .ride-canvas { height: clamp(260px, 42svh, 420px); }
+  .ride-words { position: static; width: auto; min-height: 9.5rem; border-radius: 0; box-shadow: none; } .ride-words h3 { font-size: 1.2rem; }
+  .ride-bar { grid-template-columns: 1fr; } .ride-bar .yard-seasons { justify-self: start; }
+}
+
 /* the work, in pictures */
 .jobs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .job { position: relative; display: block; color: var(--ink); text-decoration: none; }

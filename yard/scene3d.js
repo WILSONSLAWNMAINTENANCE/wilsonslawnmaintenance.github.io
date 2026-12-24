@@ -107,9 +107,9 @@
     }
     return m;
   }
-  function blade(m) { // the yellow plow: two curved wings that meet in the middle, ribs behind, a worn steel edge
+  function blade(m, up) { // the yellow plow: two curved wings that meet in the middle, ribs behind, a worn steel edge
     var yel = '#e3a512', n = 9;
-    function at(t, x, back) { var a = -.5 + t * 1.35, y = .1 + t * .88, z = 3.28 - Math.abs(x) * .14 - .34 * Math.cos(a) * .9 + .3 - .28 * Math.sin(t * 3.14159); return [x, y, z - (back ? .05 : 0)]; }
+    function at(t, x, back) { var a = -.5 + t * 1.35, y = (up || 0) + .1 + t * .88, z = 3.28 - Math.abs(x) * .14 - .34 * Math.cos(a) * .9 + .3 - .28 * Math.sin(t * 3.14159); return [x, y, z - (back ? .05 : 0)]; }
     for (var s = -1; s <= 1; s += 2) for (var k = 0; k < 2; k++) for (var i = 0; i < n; i++) {
       var a = i / n, b = (i + 1) / n, c = i === 0 ? '#5a5d61' : vary(yel, .05);
       m.quad(at(a, s * .02, k), at(a, s * 1.72, k), at(b, s * 1.72, k), at(b, s * .02, k), k ? vary(yel, .1) : c, i === 0 ? M.metal : M.paint);
@@ -148,15 +148,15 @@
   }
   function cab(m) { // the same truck from the driver's seat
     var d = '#24272c', s, i;
-    m.box(-1, 1, .95, 1.3, .55, 1.02, d, 0, .1); m.box(-.72, -.06, 1.26, 1.4, .56, .86, d, 0, .07); m.box(-.62, -.16, 1.2, 1.36, .545, .57, '#0d0e10', 0, .02);
-    [-.5, -.28].forEach(function (x) { m.rod([x, 1.285, .55], [x, 1.285, .54], .062, '#dfe6d6', M.glow, .062, 18); m.rod([x, 1.285, .535], [x + .03, 1.32, .535], .006, '#c22b20', 0, .003, 5); });
-    m.box(.05, .42, 1.02, 1.24, .54, .57, '#121315', 0, .02); for (i = 0; i < 3; i++) m.rod([.12 + i * .11, 1.1, .54], [.12 + i * .11, 1.1, .51], .026, '#4b5057', 0, .024, 12);
-    for (i = 0; i < 28; i++) { var a = i / 28 * 6.28319, b = (i + 1) / 28 * 6.28319, w = function (t) { return [-.39 + Math.cos(t) * .2, 1.18 + Math.sin(t) * .17, .36 + Math.sin(t) * .09]; }; m.rod(w(a), w(b), .016, '#101113', 0, .016, 6); }
-    m.rod([-.39, 1.18, .37], [-.39, 1.12, .56], .035, '#17181a', 0); m.box(-.46, -.32, 1.15, 1.21, .34, .38, '#17181a', 0, .02); m.rod([-.58, 1.17, .36], [-.2, 1.17, .36], .013, '#17181a', 0);
+    m.box(-1, 1, .95, 1.34, .7, 1.1, d, 0, .1); m.box(-.72, -.06, 1.3, 1.44, .7, .96, d, 0, .07); m.box(-.62, -.16, 1.24, 1.41, .685, .71, '#0d0e10', 0, .02);
+    [-.5, -.28].forEach(function (x) { m.rod([x, 1.33, .69], [x, 1.33, .68], .062, '#dfe6d6', M.plain, .062, 18); m.rod([x, 1.33, .675], [x + .03, 1.365, .675], .006, '#c22b20', 0, .003, 5); });
+    m.box(.05, .42, 1.06, 1.28, .69, .72, '#121315', 0, .02); for (i = 0; i < 3; i++) m.rod([.12 + i * .11, 1.14, .69], [.12 + i * .11, 1.14, .66], .026, '#4b5057', 0, .024, 12);
+    for (i = 0; i < 28; i++) { var a = i / 28 * 6.28319, b = (i + 1) / 28 * 6.28319, w = function (t) { return [-.39 + Math.cos(t) * .2, 1.36 + Math.sin(t) * .17, .5 + Math.sin(t) * .09]; }; m.rod(w(a), w(b), .016, '#101113', 0, .016, 6); }
+    m.rod([-.39, 1.36, .5], [-.39, 1.26, .74], .035, '#17181a', 0); m.box(-.46, -.32, 1.33, 1.39, .48, .52, '#2a2d31', 0, .02); m.rod([-.58, 1.35, .5], [-.2, 1.35, .5], .013, '#17181a', 0);
     for (s = -1; s <= 1; s += 2) { m.rod([s * .98, 1.18, 1.0], [s * .84, 2.0, .42], .045, d, 0, .045, 8); m.box(s * 1.02 - .04, s * 1.02 + .04, .9, 1.2, -.9, .95, d, 0, .04); }
     m.box(-.95, .95, 1.98, 2.06, -.9, .46, '#5b5a56', 0, .03); m.rod([0, 1.98, .42], [0, 1.9, .46], .012, '#17181a', 0); m.box(-.14, .14, 1.83, 1.91, .44, .47, '#17181a', 0, .02);
     m.rod([-.7, 1.28, 1.02], [-.2, 1.34, .98], .012, '#0c0d0f', 0); m.rod([.15, 1.28, 1.02], [.65, 1.34, .98], .012, '#0c0d0f', 0);
-    blade(m); return m;
+    blade(m, .16); return m;
   }
   function blower() {
     var m = new Mesh(), red = '#c4241b', i;
@@ -227,6 +227,12 @@
     // the garage door
     m.box(1.95, 7.65, .28, 2.75, 29.93, 30.02, trim, 0, .02); for (i = 0; i < 4; i++) { m.box(2.12, 7.48, .3 + i * .58, .86 + i * .58, 29.87, 29.94, '#d9d2c1', 0, .03); for (var j = 0; j < 4; j++) if (i === 3) m.box(2.34 + j * 1.3, 3.32 + j * 1.3, 2.14, 2.5, 29.85, 29.88, '#27414f', M.glass, 0); else m.box(2.3 + j * 1.3, 3.36 + j * 1.3, .4 + i * .58, .76 + i * .58, 29.855, 29.875, '#cfc7b4', 0, .01); }
     m.box(-9.3, -8.1, 6, 10.5, 33, 34.1, '#8a4a38', M.brick, .01); m.box(-9.42, -7.98, 10.4, 10.65, 32.9, 34.2, '#74402f', M.brick, .02);
+  }
+  function shift(m, dx, dz, f) { var i = m.v.length; f(); for (; i < m.v.length; i += 10) { m.v[i] += dx; m.v[i + 2] += dz; } }
+  function car(m) { // somebody's car, under a night of snow
+    var c = '#7d2f2a', i; m.box(-.88, .88, .32, .92, -2.1, 2.1, c, 0, .16); m.box(-.74, .74, .88, 1.42, -1.2, .9, '#2a333b', M.glass, .16, function (p) { var k = (p[1] - .88) / .54; return [p[0] * (1 - k * .14), p[1], p[2] * (1 - k * .22)]; });
+    m.ball(0, .98, -.2, .82, .72, 1.35, '#eef3f9', M.plain); m.ball(0, .72, 1.4, .92, .5, .85, '#eef3f9', M.plain); m.ball(0, .72, -1.6, .92, .5, .7, '#eef3f9', M.plain);
+    for (i = -1; i <= 1; i += 2) { m.wheel(i * .8, .32, 1.35, .32, .2); m.wheel(i * .8, .32, -1.35, .32, .2); }
   }
   function lamp(m, x, z) { m.rod([x, 0, z], [x, 2.35, z], .055, '#1f2326', M.metal, .045); m.box(x - .2, x + .2, 2.35, 2.42, z - .2, z + .2, '#1f2326', M.metal, .02); m.box(x - .14, x + .14, 2.42, 2.82, z - .14, z + .14, '#f3e6bd', M.glow, .02); m.rod([x, 2.82, z], [x, 3.08, z], .25, '#1f2326', 0, .02, 4); }
   function mailbox(m, x, z) { m.box(x - .06, x + .06, 0, 1.1, z - .06, z + .06, '#7a5b40', M.wood, .01); m.box(x - .15, x + .15, 1.1, 1.26, z - .26, z + .26, '#2c4733', M.paint, .02); m.rod([x, 1.26, z - .26], [x, 1.26, z + .26], .15, '#2c4733', M.paint, .15, 18); m.box(x + .15, x + .17, 1.25, 1.55, z + .05, z + .12, '#c4241b', M.paint, .005); }
@@ -344,7 +350,7 @@
     gl.bindFramebuffer(gl.FRAMEBUFFER, shF); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, shT, 0); gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
 
     // the ground's own mesh, fine enough for a bank of snow
-    var GW = o.wrap ? 44 : o.x1 - o.x0, GD = o.wrap ? 62 : o.z1 - o.z0, st = small ? .16 : .11, gx = Math.round(GW / st), gz = Math.round(GD / st), gp = new Float32Array((gx + 1) * (gz + 1) * 2), gi = new Uint32Array(gx * gz * 6), q = 0, r, c;
+    var GW = o.wrap ? 44 : o.x1 - o.x0, GD = o.wrap ? 62 : o.z1 - o.z0, st = small ? .16 : o.wrap ? .13 : .11, gx = Math.round(GW / st), gz = Math.round(GD / st), gp = new Float32Array((gx + 1) * (gz + 1) * 2), gi = new Uint32Array(gx * gz * 6), q = 0, r, c;
     for (r = 0; r <= gz; r++) for (c = 0; c <= gx; c++) { gp[q++] = c * GW / gx; gp[q++] = r * GD / gz; } q = 0;
     for (r = 0; r < gz; r++) for (c = 0; c < gx; c++) { var v0 = r * (gx + 1) + c; gi[q++] = v0; gi[q++] = v0 + 1; gi[q++] = v0 + gx + 2; gi[q++] = v0; gi[q++] = v0 + gx + 2; gi[q++] = v0 + gx + 1; }
     var gv = vao(gp, 2, [[0, 2]]); gl.bindVertexArray(gv.a); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, gi, gl.STATIC_DRAW); gl.bindVertexArray(null);
@@ -364,6 +370,7 @@
       for (b = 0; b < zs.length - 1; b++) for (a = 0; a < xs.length - 1; a++) [[a, b], [a, b + 1], [a + 1, b + 1], [a, b], [a + 1, b + 1], [a + 1, b]].forEach(function (t) { var x = xs[t[0]], z = zs[t[1]]; m.vert([x, h(x, z), z], n(x, z), [1, 1, 1], M.land); });
       m.h = h; return m;
     }
+    function lumps(x, z) { return .62 + .2 * Math.sin(x * 2.3 + z * 1.9) + .18 * Math.sin(z * 3.1 - x * 1.7 + 1); }
     var api = {
       gl: gl, field: field, small: small,
       season: function (s, look, isDark, month) {
@@ -371,7 +378,7 @@
         var hills = farLand(); land = solid(hills); var m = new Mesh(), lv = new Leaves(), snow = s === 'winter'; seed = 31;
         o.stand({ mesh: m, leaves: lv, look: look, snow: snow, season: s, month: month, hill: hills.h, rnd: rnd, btw: btw, vary: vary, M: M, glow: function (x, y, z, size, c) { glowPts.push([x, y, z, size, rgb(c)]); },
           tree: function (x, z, t, w, far, colours) { tree(m, lv, colours && !snow ? { crown: colours, wood: look.wood } : look, x, z, t, w, far); }, evergreen: function (x, z, t, far) { evergreen(m, lv, x, z, t, far); }, shrub: function (x, z, r, f) { shrub(lv, look, x, z, r, snow, f); },
-          house: function () { house(m, look, snow); }, lamp: function (x, z) { lamp(m, x, z); }, mailbox: function (x, z) { mailbox(m, x, z); }, firewood: function (x, z, n, r) { firewood(m, x, z, n, r); }, fence: function (x, a, b) { fence(m, x, a, b); }, stone: function (x, z, r) { stone(m, x, z, r); } });
+          house: function (dx, dz) { shift(m, dx || 0, dz || 0, function () { house(m, look, snow); }); }, car: function (x, z) { shift(m, x, z, function () { car(m); }); }, mound: function (x, z, rx, h, rz) { m.ball(x, 0, z, rx, h, rz, '#eef3f9', M.plain); }, lamp: function (x, z) { lamp(m, x, z); }, mailbox: function (x, z) { mailbox(m, x, z); }, firewood: function (x, z, n, r) { firewood(m, x, z, n, r); }, fence: function (x, a, b) { fence(m, x, a, b); }, stone: function (x, z, r) { stone(m, x, z, r); } });
         still = solid(m); leaves = vao(new Float32Array(lv.v), 11, [[1, 4], [2, 3], [3, 3], [4, 1]], true, corner([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1], 2, 0)); api.light(isDark);
       },
       light: function (isDark) {
@@ -386,7 +393,7 @@
         gl.activeTexture(gl.TEXTURE1); gl.pixelStorei(gl.UNPACK_ROW_LENGTH, FW); gl.pixelStorei(gl.UNPACK_SKIP_PIXELS, x); gl.pixelStorei(gl.UNPACK_SKIP_ROWS, y); gl.texSubImage2D(gl.TEXTURE_2D, 0, x, y, w, h, gl.RGBA, gl.UNSIGNED_BYTE, field); gl.pixelStorei(gl.UNPACK_ROW_LENGTH, 0); gl.pixelStorei(gl.UNPACK_SKIP_PIXELS, 0); gl.pixelStorei(gl.UNPACK_SKIP_ROWS, 0);
       },
       each: function (f) { for (var j = 0; j < FH; j++) for (var i = 0; i < FW; i++) f(o.x0 + (i + .5) / RES, o.z0 + (j + .5) / RES, (j * FW + i) * 4, paved[j * FW + i], edge[j * FW + i]); api.paint(0, 0, FW, FH); },
-      bankAt: function (i) { var e = edge[i]; return paved[i] ? 0 : step01(.03, .3, e) * (1 - step01(.42, .56, e)) * (.55 + .45 * Math.sin(i * .37) * Math.sin(i % FW * .21 + Math.floor(i / FW) * .17)); },
+      bankAt: function (i) { var e = edge[i]; return paved[i] ? 0 : step01(.03, .3, e) * (1 - step01(.42, .56, e)) * lumps(o.x0 + (i % FW) / RES, o.z0 + Math.floor(i / FW) / RES); },
       // one pass of a machine, from a to b
       work: function (ax, az, bx, bz, width) {
         var dx = bx - ax, dz = bz - az, d = Math.hypot(dx, dz) || 1e-6, ux = dx / d, uz = dz / d, snow = season === 'winter', half = width / 2, pad = half + (snow ? 1.1 : .2);
