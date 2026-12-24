@@ -48,7 +48,11 @@
       </div>
     </div>
   </div>
-  <canvas class="yard-canvas" id="yard-canvas" tabindex="0" role="application" aria-label="The yard" aria-describedby="yard-help"></canvas>
+  <div class="yard-stage">
+    <canvas class="yard-real" id="yard-real" aria-hidden="true"></canvas>
+    <canvas class="yard-canvas" id="yard-canvas" tabindex="0" role="application" aria-label="The yard" aria-describedby="yard-help"></canvas>
+    <p class="yard-keys" aria-hidden="true"><span><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> steer</span><span><kbd>Shift</kbd> slow and exact</span><span class="yard-swap"><kbd>Space</kbd> truck or snow blower</span><span><kbd>Tab</kbd> move on</span></p>
+  </div>
   <noscript><div class="yard-plain"><svg class="scene" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="sc-t sc-d">
   <title id="sc-t">A lawn, mown in stripes</title>
   <desc id="sc-d">A drawing of a striped lawn with a mulch bed, trees and sky. On the lawn page its colours change with the month: snow in winter, fresh green in spring, a little tan in a dry summer, leaves in fall.</desc>
@@ -118,10 +122,15 @@
       <button type="button" class="btn" id="yard-again">Start again</button>
       <button type="button" class="btn" id="yard-pause" aria-pressed="false">Stop the snowfall</button>
     </div>
+    <p class="yard-help" id="yard-help" data-words="Work the yard: move the mouse over it, drag a finger sideways or tap, or press Tab to reach it and steer with the arrow keys or W A S D.">Work the yard: move the mouse over it, drag a finger sideways or tap, or press Tab to reach it and steer with the arrow keys or W A S D.</p>
+    <div class="yard-picks">
+    <div class="yard-seasons" id="yard-looks" role="group" aria-label="How the yard is drawn">
+      <button type="button" data-look-pick="real" aria-pressed="true">Real</button><button type="button" data-look-pick="blocks" aria-pressed="false">Blocks</button>
+    </div>
     <div class="yard-seasons" role="group" aria-label="See the yard in another season">
       <button type="button" data-season-pick="spring" aria-pressed="false">Spring</button><button type="button" data-season-pick="summer" aria-pressed="false">Summer</button><button type="button" data-season-pick="fall" aria-pressed="false">Fall</button><button type="button" data-season-pick="winter" aria-pressed="false">Winter</button>
     </div>
-    <p class="yard-help" id="yard-help" data-words="Work the yard: move the mouse over it, drag a finger sideways or tap, or press Tab to reach it and use the arrow keys.">Work the yard: move the mouse over it, drag a finger sideways or tap, or press Tab to reach it and use the arrow keys.</p>
+    </div>
     <p class="sr" id="yard-live" aria-live="polite"></p>
   </div>
 </section>
@@ -200,6 +209,7 @@
 <script src="/give/give.js"></script>
 <script src="/cookie/remembers.js"></script>
 <script src="/cookie/cookie.js"></script>
+<script src="/yard/scene3d.js"></script>
 <script src="/yard/yard.js"></script>
 </body>
 </html>

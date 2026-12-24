@@ -44,7 +44,8 @@ nothing changes: people call **(717) 825-8432**, email **Wilsonj84321@gmail.com*
 
 - **No build step.** Every file is served as it is. Edit, commit, push to `main`; GitHub Pages publishes from the root of `main`.
 - **One stylesheet,** [`site.css`](./site.css), in the business's greens (`365314`, `4d7c0f`, `65a30d`) with a dark mode that follows the visitor's device.
-- **The yard** is [`yard/yard.js`](./yard/yard.js): one canvas, no library. The season comes from the date in New York time; the colours of each season are in `LOOK` at the top, and the words round it in `SAY`. The flat colour behind the headline (`--sky-0` in `site.css`) must match the first `sky` colour there. With reduced motion it is drawn once, finished.
+- **The yard** is [`yard/yard.js`](./yard/yard.js), with no library. The season comes from the date in New York time; the colours of each season are in `LOOK` at the top, and the words round it in `SAY`. The flat colour behind the headline (`--sky-0` in `site.css`) must match the first `sky` colour there. With reduced motion it is drawn once, finished.
+- **It has two looks**, and the visitor switches between them. *Real* is a drawn 3D scene in plain WebGL 2 ([`yard/scene3d.js`](./yard/scene3d.js): the machines, the house, the trees, the snow and the light). *Blocks* is the first look, kept; a browser without WebGL 2 shows it by itself. Steering by keyboard: arrow keys or W A S D, Shift for slow, Space to change machine in winter, Tab to move on.
 - **Where every fact and picture comes from:** [`PROVENANCE.md`](./PROVENANCE.md). A new claim about the business needs a page of the business's behind it.
 - **Icons are [Lucide](https://lucide.dev) (ISC),** written into each page as inline SVG.
 - **The lawn card's words** live in [`lawn/lawn.js`](./lawn/lawn.js), one block per month: change a sentence there and push. They stay general on purpose: no products, no promises. The page points to [Penn State Extension](https://extension.psu.edu/) for anyone who wants the full guides.
@@ -53,7 +54,7 @@ nothing changes: people call **(717) 825-8432**, email **Wilsonj84321@gmail.com*
 
 ## <img src="assets/icons/shield-check.svg" width="24" height="24" alt=""> What it never does
 
-No sign-in, nothing that sends, no cookies, no analytics, no local storage, and no outside requests at all. The lawn page keeps a chosen month only in the address (`#month=apr`). No prices, no reviews and no crew names are written here: those are Jeff's to say.
+No sign-in, nothing that sends, no cookies, no analytics, and no outside requests at all. It keeps only what [`cookie/remembers.js`](./cookie/remembers.js) lists, on the visitor's own device: the look last picked for the yard. The lawn page keeps a chosen month only in the address (`#month=apr`). No prices, no reviews and no crew names are written here: those are Jeff's to say.
 
 ## <img src="assets/icons/git-pull-request.svg" width="24" height="24" alt=""> Suggest a change
 
