@@ -5,7 +5,7 @@
 
 # Wilson's Lawn Maintenance: the front door
 
-*The business's own web page on GitHub: how to reach Jeff, a check-in for the crew, and what your lawn needs this month.*
+*The business's own website on GitHub: a yard you can mow or plow, the work in pictures, how to reach Jeff, and plain guides for any lawn or driveway.*
 
 ![Status](https://img.shields.io/badge/Status-ready_to_publish-65a30d?style=flat-square)
 [![Licence](https://img.shields.io/badge/Licence-MIT_%2B_CC_BY--SA-365314?style=flat-square)](./LICENSE)
@@ -19,9 +19,9 @@
 
 ## <img src="assets/icons/compass.svg" width="24" height="24" alt=""> TL;DR
 
-1. <img src="assets/icons/sprout.svg" width="16" height="16" alt=""> **What this is.** A small website for Wilson's Lawn Maintenance, at [wilsonslawnmaintenance.github.io](https://wilsonslawnmaintenance.github.io/). Four pages, nothing to sign in to.
-2. <img src="assets/icons/users-round.svg" width="16" height="16" alt=""> **Who it is for.** Customers (how to reach Jeff, and a month-by-month lawn card) and the crew (what to read first).
-3. <img src="assets/icons/footprints.svg" width="16" height="16" alt=""> **Do this first.** Open [your lawn this month](https://wilsonslawnmaintenance.github.io/lawn/).
+1. <img src="assets/icons/sprout.svg" width="16" height="16" alt=""> **What this is.** A small website for Wilson's Lawn Maintenance, at [wilsonslawnmaintenance.github.io](https://wilsonslawnmaintenance.github.io/). Nothing to sign in to.
+2. <img src="assets/icons/users-round.svg" width="16" height="16" alt=""> **Who it is for.** Customers (the work, and how to reach Jeff), anyone with a lawn or a driveway (three guides) and the crew (what to read first).
+3. <img src="assets/icons/footprints.svg" width="16" height="16" alt=""> **Do this first.** Open [the front page](https://wilsonslawnmaintenance.github.io/) and move the mouse over the yard.
 
 Jeff, this one is yours. It says only what is already public: the work you do, where, and how to reach you. To book a job,
 nothing changes: people call **(717) 825-8432**, email **Wilsonj84321@gmail.com**, or message the business on
@@ -31,8 +31,11 @@ nothing changes: people call **(717) 825-8432**, email **Wilsonj84321@gmail.com*
 
 | Page | What it holds |
 | --- | --- |
-| [`/`](https://wilsonslawnmaintenance.github.io/) | Who the business is, how to reach it, and the way to the reading room, the procedures and the decks |
-| [`/lawn/`](https://wilsonslawnmaintenance.github.io/lawn/) | Your lawn this month: a card for each month in south-central Pennsylvania, with a picture that changes with the season. Plainly general, not advice |
+| [`/`](https://wilsonslawnmaintenance.github.io/) | The yard the visitor works, what the business does, how to reach it, and the way to everything else |
+| [`/work/`](https://wilsonslawnmaintenance.github.io/work/) | The two earlier websites brought together: services in the business's own words, its photographs, five answers, and what to have ready for a quote |
+| [`/lawn/`](https://wilsonslawnmaintenance.github.io/lawn/) | Your lawn this month: a card for each month in south-central Pennsylvania, with a picture that changes with the season. Each point names its public source |
+| [`/snow/`](https://wilsonslawnmaintenance.github.io/snow/) | Ready for snow: before the storm, clearing safely, where to pile it, going easy on the salt |
+| [`/hire/`](https://wilsonslawnmaintenance.github.io/hire/) | What to ask before hiring anyone for yard work, and what Pennsylvania law says |
 | [`/employees/`](https://wilsonslawnmaintenance.github.io/employees/) | The check-in for the crew: five things to read in order, the procedures, and how to ask for access. No sign-in, no forms |
 | [`/give/`](https://wilsonslawnmaintenance.github.io/give/) | How to book the business, and a place kept for anyone who would simply like to give. It takes no order and no payment |
 | `404.html` | A friendly wrong turn, with the way back |
@@ -41,14 +44,16 @@ nothing changes: people call **(717) 825-8432**, email **Wilsonj84321@gmail.com*
 
 - **No build step.** Every file is served as it is. Edit, commit, push to `main`; GitHub Pages publishes from the root of `main`.
 - **One stylesheet,** [`site.css`](./site.css), in the business's greens (`365314`, `4d7c0f`, `65a30d`) with a dark mode that follows the visitor's device.
+- **The yard** is [`yard/yard.js`](./yard/yard.js): one canvas, no library. The season comes from the date in New York time; the colours of each season are in `LOOK` at the top, and the words round it in `SAY`. The flat colour behind the headline (`--sky-0` in `site.css`) must match the first `sky` colour there. With reduced motion it is drawn once, finished.
+- **Where every fact and picture comes from:** [`PROVENANCE.md`](./PROVENANCE.md). A new claim about the business needs a page of the business's behind it.
 - **Icons are [Lucide](https://lucide.dev) (ISC),** written into each page as inline SVG.
-- **The lawn card's words** live in [`lawn/lawn.js`](./lawn/lawn.js), one block per month: change a sentence there and push. They stay general on purpose: no products, no rates, no promises. The page points to [Penn State Extension](https://extension.psu.edu/) for anyone who wants the full guides.
+- **The lawn card's words** live in [`lawn/lawn.js`](./lawn/lawn.js), one block per month: change a sentence there and push. They stay general on purpose: no products, no promises. The page points to [Penn State Extension](https://extension.psu.edu/) for anyone who wants the full guides.
 - **The give page** is written from one file, [`give/give.json`](./give/give.json), by [`give/write-give.py`](./give/write-give.py); the link in the foot of every page opens the same words as a window ([`give/give.js`](./give/give.js)). Change a word in `give.json`, run `python3 -I give/write-give.py`, then the same with `--check`. The rule at the top of that file does not bend: only Jeff supplies a way to give, and each line names the page it was read on and the day.
 - **Look before you push:** `python3 -m http.server` in this folder, then open `http://localhost:8000/`.
 
 ## <img src="assets/icons/shield-check.svg" width="24" height="24" alt=""> What it never does
 
-No sign-in, no forms, no cookies, no analytics, no local storage, and no outside requests at all. The lawn page keeps a chosen month only in the address (`#month=apr`). No prices, no reviews and no crew names are written here: those are Jeff's to say.
+No sign-in, nothing that sends, no cookies, no analytics, no local storage, and no outside requests at all. The lawn page keeps a chosen month only in the address (`#month=apr`). No prices, no reviews and no crew names are written here: those are Jeff's to say.
 
 ## <img src="assets/icons/git-pull-request.svg" width="24" height="24" alt=""> Suggest a change
 
