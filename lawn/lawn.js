@@ -88,6 +88,26 @@
       look: { sky: '#e2e8f0', sun: .45, hill: '#a3ab93', crowns: 0, g1: '#a8a77e', g2: '#b8b68f', shrubs: '#5b6b3a', flowers: 0, leaves: 0, wood: 1, snow: 1, clouds: .95 } }
   ];
 
+  // The same twelve cards in Spanish, in the same order: [name, when, [grass], [yard]]. Translated by an AI helper from the
+  // cards above and not yet reviewed by a person. Change an English line and change its twin here.
+  var ES = [
+    ['Enero', 'Pleno invierno', ['El césped descansa. No lo pise cuando haya escarcha: las hojas están quebradizas, y las huellas pueden ponerse marrones.', 'No lo alimente. El fertilizante no va sobre suelo congelado.', 'Amontone la nieve en lugares distintos durante el invierno, no siempre sobre el mismo pedazo de pasto.'], ['Buen mes para mandar a afilar la cuchilla de la podadora y raspar la plataforma hasta dejarla limpia.', 'Guarde la leña separada del suelo, con solo la parte de arriba cubierta.']],
+    ['Febrero', 'Fines de invierno', ['Sigue descansando. Vale la misma regla sobre la escarcha.', 'El final del invierno es buen momento para poner cal, si un análisis de suelo la pide.', 'Las partes ralas se pueden resembrar desde el final del invierno, siempre que la semilla toque la tierra.'], ['Barra la sal que sobró en la entrada y vuelva a usarla.']],
+    ['Marzo', 'Principios de primavera', ['Si usa un preventivo contra la hierba cangrejo (crabgrass), las fechas de Penn State son del 15 de marzo al 15 de abril en el sureste del estado, y del 1 de abril al 1 de mayo en casi todo lo demás. El condado de York queda cerca de la línea entre las dos.', 'La aireación puede empezar a principios de primavera, mientras hace fresco. Puede sacar semillas de maleza a la superficie.'], ['Muchos jardineros ponen mulch en primavera. Si la capa ya es gruesa, retire primero la vieja con el rastrillo.']],
+    ['Abril', 'Primavera', ['El corte empieza cuando el pasto crece. Nunca corte más de un tercio de la planta de una vez.', 'Deje los recortes sobre el césped. Lo alimentan.', 'Si alimenta en primavera, el momento es de mediados a fines de la estación.'], ['Mantenga el mulch a tres o cuatro pulgadas en las camas. Alrededor de un árbol, de dos a cuatro pulgadas, y a tres o cuatro pulgadas del tronco.']],
+    ['Mayo', 'Fines de primavera', ['El crecimiento más rápido del año. Tal vez tenga que cortar más de una vez por semana.', 'Mantenga la cuchilla afilada. Una sin filo daña el pasto.'], ['¿Va a plantar un árbol o un arbusto? Pida al 811 que marque las líneas enterradas al menos tres días hábiles antes de excavar.']],
+    ['Junio', 'Principios de verano', ['Al empezar el verano, suba la podadora a tres pulgadas o más. El pasto más alto aguanta mejor el calor y deja menos lugar a la maleza.', 'Deje los recortes donde caen.'], ['Revise el mulch alrededor de los árboles. Un montón contra el tronco es una amenaza para el árbol.']],
+    ['Julio', 'Pleno verano', ['En una racha larga de calor y sequía, el bluegrass y la festuca fina se duermen a medias. Suelen recuperarse cuando refresca y llueve más.', 'En una sequía, deje descansar la podadora hasta que el pasto crezca de nuevo tras la lluvia.', 'No alimente un césped que se ha dormido.'], ['La leña para este invierno ya debería estar partida y secándose: necesita al menos seis meses.']],
+    ['Agosto', 'Fines de verano', ['De fines de verano a principios de otoño suele ser el mejor momento para empezar un césped de semilla.', 'También es momento de alimentar y airear, cuando baje el calor.'], ['Un análisis de suelo ahora le dice si hará falta cal en otoño.']],
+    ['Septiembre', 'El mejor mes del césped', ['La segunda primavera del césped. Siembre, resiembre y airee mientras el suelo está tibio y las noches son frescas.', 'Siga cortando mientras el pasto crezca.'], ['El otoño es el momento preferido para poner cal, si un análisis de suelo la pide.']],
+    ['Octubre', 'Otoño', ['En casi toda Pensilvania, no siembre mucho después de mediados de mes.', 'Pase la podadora sobre las hojas caídas cuando estén secas y sean pocas. Hasta media pulgada de hojas trituradas le hace bien al césped.'], ['Las hojas trituradas que sobren sirven de mulch para las camas, de dos a cuatro pulgadas.', 'La leña arde mejor con menos de 20 por ciento de humedad.']],
+    ['Noviembre', 'Fines de otoño', ['La última alimentación, si la da, va más o menos con el último corte.', 'Quite, antes del invierno, las hojas que estén demasiado gruesas para triturar. Atraen el moho de nieve.'], ['Vacíe o trate la gasolina vieja y limpie la podadora antes de guardarla.', 'Guarde la leña separada del suelo, con solo la parte de arriba cubierta.']],
+    ['Diciembre', 'Invierno', ['Otra vez descansa. No lo pise cuando haya escarcha.', 'Palee antes de poner sal, y use más o menos un puñado por yarda cuadrada.'], ['Mantenga la sal de roca a entre 5 y 10 pies de las plantas sensibles a ella.', '¿Viene nieve? <a href="/es/snow/">Listos para la nieve</a> tiene el resto.']]
+  ];
+  var CHIP = { 'Mowing': 'Corte de césped', 'Mulch beds': 'Camas de mulch', 'Landscaping': 'Jardinería', 'Firewood': 'Leña', 'Snow removal': 'Remoción de nieve' };
+  var es = (document.documentElement.lang || 'en').slice(0, 2) === 'es', T = es ? { now: ' · este mes', nowLabel: ', este mes', source: 'Fuente ' } : { now: ' · this month', nowLabel: ', this month', source: 'Source ' };
+  if (es) MONTHS.forEach(function (m, i) { var e = ES[i]; m.name = e[0]; m.when = e[1]; m.grass = m.grass.map(function (g, j) { return [e[2][j], g[1]]; }); m.yard = m.yard.map(function (g, j) { return [e[3][j], g[1]]; }); });
+
   var $ = function (id) { return document.getElementById(id); };
   var bar = $('months');
   if (!bar) return;
@@ -104,7 +124,7 @@
     ul.textContent = '';
     items.forEach(function (t) { // [the words, the number of its source at the foot of the page, or 0]
       var li = document.createElement('li');
-      li.innerHTML = t[0] + (t[1] ? ' <a class="src" href="#s' + t[1] + '" aria-label="Source ' + t[1] + '">' + t[1] + '</a>' : '');
+      li.innerHTML = t[0] + (t[1] ? ' <a class="src" href="#s' + t[1] + '" aria-label="' + T.source + t[1] + '">' + t[1] + '</a>' : '');
       ul.appendChild(li);
     });
   }
@@ -112,7 +132,7 @@
   function show(i, writeAddress) {
     var m = MONTHS[i], L = m.look;
     $('m-name').textContent = m.name;
-    $('m-when').textContent = m.when + (i === now ? ' · this month' : '');
+    $('m-when').textContent = m.when + (i === now ? T.now : '');
     list('m-grass', m.grass);
     list('m-yard', m.yard);
     var chips = $('m-chips');
@@ -120,7 +140,7 @@
     m.chips.forEach(function (c) {
       var li = document.createElement('li');
       li.innerHTML = icons[c] || '';
-      li.appendChild(document.createTextNode(c));
+      li.appendChild(document.createTextNode(es ? CHIP[c] : c));
       chips.appendChild(li);
     });
     fill('sc-sky', 'fill', L.sky);
@@ -146,7 +166,7 @@
     var b = document.createElement('button');
     b.type = 'button';
     b.textContent = m.name.slice(0, 3);
-    b.setAttribute('aria-label', m.name + (i === now ? ', this month' : ''));
+    b.setAttribute('aria-label', m.name + (i === now ? T.nowLabel : ''));
     if (i === now) b.className = 'now';
     b.addEventListener('click', function () { show(i, true); });
     bar.appendChild(b);

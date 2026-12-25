@@ -1,9 +1,13 @@
 // The yard on the front page: one small property, seen from the street, that the visitor works.
 // In the growing season the mower follows the pointer and leaves stripes. In winter it is under snow, and the
 // truck clears the drive while the snow blower clears the walk. The season is the real one in York County.
-// Vanilla JS and one canvas: no library, no network, no storage. The page reads the same without it.
+// Vanilla JS: no library, no network. The page reads the same without it.
 //
-// How it is drawn: the ground is a flat picture seen from above (GX x GZ metres). It has three sheets: `base` (what is
+// It has two looks. `real` is a drawn 3D scene (yard/scene3d.js, WebGL 2) and is the one a visitor meets; `blocks` is
+// the first look, kept, and also what a browser without WebGL 2 shows. The visitor switches; the choice is kept on the
+// device as `wilsonslawn-look`, through the cookie's list (cookie/remembers.js). Both looks share everything else here.
+//
+// How the blocks look is drawn: the ground is a flat picture seen from above (GX x GZ metres). It has three sheets: `base` (what is
 // under: stripes, or the cleared drive), `cover` (long grass, or snow) and `shade` (the cover's shadow). Working the
 // yard rubs a hole in the cover. Each frame lays the ground down row by row in perspective, then stands the house, the
 // trees and the machines on it.
@@ -12,7 +16,7 @@
   var root = document.getElementById('yard');
   var canvas = document.getElementById('yard-canvas');
   if (!root || !canvas || !canvas.getContext) return;
-  var g = canvas.getContext('2d');
+  var g = canvas.getContext('2d'), realCanvas = document.getElementById('yard-real');
   if (!g) return;
   var $ = function (id) { return document.getElementById(id); };
   var doc = document.documentElement;
@@ -203,6 +207,7 @@
     });
     var pad = width / 2 + 1.4, x = Math.min(ax, bx) - pad, X = Math.max(ax, bx) + pad, z = Math.min(az, bz) - pad, Z = Math.max(az, bz) + pad;
     if (snow) bank(ax, az, bx, bz, width);
+    if (scene) scene.work(ax, az, bx, bz, width);
     lay(u(x), v(Z), (X - x) * PX, (Z - z) * PX);
     for (var j = Math.max(0, Math.floor((z - Z0) / CELL)); j < Math.min(CH, (Z - Z0) / CELL); j++) for (var i = Math.max(0, Math.floor((x - X0) / CELL)); i < Math.min(CW, (X - X0) / CELL); i++) {
       if (!cells[j * CW + i]) continue;
@@ -231,7 +236,7 @@
       c.save(); if (season === 'winter') { pavedPath(c, .12); c.clip(); } c.globalCompositeOperation = 'destination-out'; c.fillRect(0, 0, TW, TH); c.restore();
     });
     if (season === 'winter') { bank(3.15, 11, 3.15, 30, 3.4); bank(5.85, 11, 5.85, 30, 3.4); bank(-4, 20.4, -4, 29.6, 1.7); bank(-4, 19.7, 1.4, 19.7, 1.7); }
-    left = 0; lay(0, 0, TW, TH);
+    left = 0; lay(0, 0, TW, TH); if (scene) scene.clear();
   }
 
   /* ---- the machines ---- */
@@ -482,6 +487,7 @@
   /* ---- one frame ---- */
   var smokeOn = false;
   function draw(dt, moving) {
+    if (real) { drawReal(dt, moving); return; }
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
     g.drawImage(back, 0, 0, W, H);
     var top = Math.floor(py(0, Z1) * dpr), row = 1 / dpr;
@@ -504,12 +510,83 @@
     if (season === 'winter') drawAir(dt, moving);
   }
 
+  /* ---- the other look: a drawn 3D scene. The state above (season, machines, what is done) is the same. ---- */
+  var real = null, scene = null, tried = false, clock = 0, slow = 0, coarse = 1;
+  var BEDS = [[-9.6, 28.5], [-8.4, 28.6], [-7.3, 28.5], [-.9, 28.5], [.3, 28.6]];
+  function layout(c, U, V, k) { // the drive, the walk and the beds, for scene3d.js
+    function rect(r, col) { c.fillStyle = col; c.fillRect(U(r.x0), V(r.z0), (r.x1 - r.x0) * k, (r.z1 - r.z0) * k); }
+    c.fillStyle = '#00f'; c.fillRect(U(-10.6), V(LAWN_FAR), 12 * k, 4 * k); RINGS.forEach(function (q) { c.beginPath(); c.arc(U(q.x), V(q.z), q.r * k, 0, 7); c.fill(); });
+    WALK.forEach(function (w) { rect(w, '#0f0'); }); c.fillStyle = '#005000';
+    for (var z = 21.8; z < 28.4; z += 1.4) c.fillRect(U(-4.7), V(z), 1.4 * k, 1.5); for (var x = -3.3; x < 1.5; x += 1.4) c.fillRect(U(x), V(19), 1.5, 1.4 * k);
+    rect(DRIVE, '#f00');
+  }
+  function stand(kit) { // everything that stands still
+    var i, a, z, x, snow = kit.snow; kit.house(); kit.lamp(-2.3, 21.3); kit.mailbox(8.6, 13.6); kit.fence(-20.1, 12, 30.2); kit.fence(20.1, 12, 30.2);
+    kit.tree(-11.5, 20.5, 6.8, 2.9); kit.tree(13.5, 22, 5.6, 2.2, false, season === 'spring' ? ['#4c7f2c', '#76ad47', '#9ccb66'] : null);
+    kit.evergreen(-12.1, 30.6, 6); kit.evergreen(9.9, 29.6, 4.8); BEDS.forEach(function (b, n) { kit.shrub(b[0], b[1], .5 + (n % 2) * .1, season === 'fall' ? null : ['#ffffff', '#f08abb', '#ffd23f'][n % 3]); });
+    if (snow || season === 'fall') kit.firewood(10.9, 28.4, 9, 5);
+    for (i = 0; i < 34; i++) { z = kit.btw(38, 74); x = (i % 2 ? 1 : -1) * kit.btw(z < 44 ? 13 : 2, 52); if (i % 3 === 0) kit.evergreen(x, z, kit.btw(6, 10), true); else kit.tree(x, z, kit.btw(6, 10), kit.btw(2.4, 4), true, season === 'spring' ? ['#4c7f2c', '#6d9c48', '#8fbf5c'] : null); }
+    if (season === 'fall') for (i = 0; i < 5200; i++) { a = kit.rnd(); x = a < .45 ? -11.5 + (kit.rnd() + kit.rnd() - 1) * 7 : a < .7 ? 13.5 + (kit.rnd() + kit.rnd() - 1) * 6 : kit.btw(-19.5, 19.5); z = a < .7 ? 21 + (kit.rnd() + kit.rnd() - 1) * 7 : kit.btw(12, 27.4); if (!paved(x, z) && z < 27.5) kit.leaves.add(x, .1, z, .09, [kit.btw(-.4, .4), 1, kit.btw(-.4, .4)], kit.vary(['#d9601a', '#f0a02a', '#b03a12', '#e8c04a', '#8f4a1c'][i % 5], .12), 2); }
+    if (season === 'spring' || season === 'summer') for (i = 0; i < 650; i++) { x = kit.btw(-19.5, 19.5); z = kit.btw(12, 27.3); if (!paved(x, z)) kit.leaves.add(x, .24, z, season === 'spring' ? .06 : .045, [kit.btw(-.3, .3), 1, -.5], season === 'spring' ? (i % 4 ? '#ffd21f' : '#f7f4e6') : '#f3f4e8', 2); }
+    if (snow && (MONTH === 12 || MONTH === 1)) for (i = 0; i <= 30; i++) kit.glow(-10.7 + i * .413, 5.42 - (i % 2) * .06, 29.48, .3, ['#ffcd6e', '#ff7864', '#82d678', '#82b4ff'][i % 4]);
+  }
+  function openScene() {
+    if (tried) return scene; tried = true;
+    if (window.Scene3D && realCanvas) scene = window.Scene3D.make(realCanvas, { x0: X0, x1: X1, z0: Z0, z1: Z1, zones: layout, stand: stand, tufts: 90000, hills: .55 });
+    if (scene) realCanvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); scene = null; setLook('blocks', false); lookButtons(); });
+    return scene;
+  }
+  function dress() { if (scene) { scene.season(season, LOOK[season], isDark(), MONTH); scene.fill(); } }
+  var air = [], dots = new Float32Array(2200 * 8);
+  function drawReal(dt, moving) {
+    clock += moving ? dt : 0; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, canvas.width, canvas.height);
+    var k = Math.min(dpr, 1.6) * coarse, dark = isDark(), n = 0, i; scene.size(Math.round(W * k), Math.round(H * k));
+    function dot(x, y, z, s, r, gr, b, a) { if (n < 2200) { dots.set([x, y, z, s, r, gr, b, a], n * 8); n++; } }
+    if (season === 'winter') {
+      if (!air.length) for (seed = 77, i = 0; i < 620; i++) air.push([between(-26, 26), between(0, 17), between(7, 34), between(.035, .1), rnd() * 6]);
+      air.forEach(function (f) { if (moving) { f[4] += dt; f[1] -= (.9 + f[3] * 9) * dt; f[0] += (Math.sin(f[4]) * .35 - .25) * dt; if (f[1] < 0) { f[1] = 17; f[0] = Math.random() * 52 - 26; } } dot(f[0], f[1], f[2], f[3], 1, 1, 1, dark ? .7 : .85); });
+      if (moving && Math.random() < dt * 5) smoke.push({ x: -8.7, y: 10.8, t: 0 }); if (!moving && !smoke.length) for (i = 0; i < 9; i++) smoke.push({ x: -8.7 + i * .16, y: 10.8 + i * .5, t: i * .42 });
+      smoke = smoke.filter(function (s) { if (moving) { s.t += dt; s.y += dt * 1.2; s.x += dt * (.25 + s.t * .12); } var c = dark ? .5 : .95; dot(s.x, s.y, 33.5, .8 + s.t * .6, c, c, c + .03, Math.max(.01, .34 - s.t * .08)); return s.t < 4.2; });
+    }
+    bits = bits.filter(function (b) {
+      if (moving) { b.t -= dt; b.vy -= 13 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; } if (b.t < 0 || b.y < 0) return false;
+      if (!b.rgb) { var m = /rgb\((\d+),(\d+),(\d+)\)/.exec(tint(b.c, 1)); b.rgb = [m[1] / 255, m[2] / 255, m[3] / 255]; } var q = dark ? .45 : 1; dot(b.x, b.y, b.z, b.s * 1.7, b.rgb[0] * q, b.rgb[1] * q, b.rgb[2] * q, .92); return true;
+    });
+    var warm = [1.5, .95, .42], lamps = [[-4, 2.5, 28.2, 9, warm], [-2.3, 2.6, 21.3, 8, [1.3, .95, .55]], [4.8, 3, 27.6, 7, [.8, .5, .22]]], m = season === 'winter' ? truck : mower, fx = Math.sin(m.a), fz = Math.cos(m.a);
+    if (season === 'winter') lamps.push([m.x + fx * 6, 1.2, m.z + fz * 6, 6, [1.7, 1.5, 1.1]]);
+    var glows = dark ? [[-2.3, 2.62, 21.1, 2.6, [.5, .36, .16]], [-5.05, 2.15, 29.8, 1.8, [.5, .34, .13]]] : [];
+    if (season === 'winter') { glows.push([truck.x + Math.sin(truck.a) * -.2, 2.1, truck.z - Math.cos(truck.a) * .2, dark ? 1.7 : 1.4, [.9, .45, .05]]); if (dark) [-.5, .5].forEach(function (s) { glows.push([truck.x + fx * 2.4 + fz * s, 1.55, truck.z + fz * 2.4 - fx * s, 1.3, [.8, .72, .5]]); }); }
+    var L = LOOK[season], t0 = performance.now();
+    scene.render({ vp: window.Scene3D.lens(W, H, F, Y0, [0, CAM, 0], 0, 0, 4, 900), eye: [0, CAM, 0], hz: 1 - 2 * py(0, 60) / H, centre: [0, 21], reach: 24, px: F * k, dots: dots, n: n, glows: glows, lamps: lamps, time: clock, sky: dark ? NIGHT[season] : L.sky, sparse: coarse,
+      machines: (season === 'winter' ? [truck, blower] : [mower]).map(function (q) { return { kind: q.kind, x: q.x, z: q.z, a: q.a, s: q.kind === 'truck' ? 1 : 1.3 }; }) });
+    if (moving && dt > .001) { slow += ((last && lastGap > 45 ? 1 : 0) - slow) * .06; if (slow > .75 && coarse > .5) { coarse *= .7; slow = 0; } } // a slower device gets a coarser picture, not a jerky one
+  }
+  var look = 'real';
+  function setLook(k, keep) {
+    look = k; real = k === 'real' && openScene() ? scene : null; root.classList.toggle('is-real', !!real); if (k === 'real' && !real) look = 'blocks';
+    if (keep && window.Remember) window.Remember.set('wilsonslawn-look', look);
+  }
+  function lookButtons() { Array.prototype.forEach.call(root.querySelectorAll('[data-look-pick]'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-look-pick') === look ? 'true' : 'false'); }); $('yard-looks').hidden = tried && !scene; }
+
   /* ---- the words round it ---- */
-  var SAY = {
+  var ES = (doc.getAttribute('lang') || 'en').slice(0, 2) === 'es';
+  var SAY = ES ? { // Spanish: translated by an AI helper, not yet reviewed by a person
+    winter: { did: 'despejado', thing: 'Nieve', rest: 'Quitar el resto', again: 'Que nieve otra vez', end: 'La entrada y el camino están despejados.' },
+    spring: { did: 'cortado', thing: 'Césped', rest: 'Cortar el resto', again: 'Que vuelva a crecer', end: 'Primer corte del año, listo.' },
+    summer: { did: 'cortado', thing: 'Césped', rest: 'Cortar el resto', again: 'Que vuelva a crecer', end: 'Todo en franjas.' },
+    fall: { did: 'cortado', thing: 'Césped', rest: 'Cortar el resto', again: 'Que caigan las hojas otra vez', end: 'Hojas trituradas y el césped en franjas.' }
+  } : {
     winter: { did: 'cleared', thing: 'Snow', rest: 'Plow the rest', again: 'Let it snow again', end: 'The drive and the walk are clear.' },
     spring: { did: 'mown', thing: 'Lawn', rest: 'Mow the rest', again: 'Let it grow back', end: 'First cut of the year, done.' },
     summer: { did: 'mown', thing: 'Lawn', rest: 'Mow the rest', again: 'Let it grow back', end: 'All striped.' },
     fall: { did: 'mown', thing: 'Lawn', rest: 'Mow the rest', again: 'Let the leaves fall again', end: 'Leaves mown in, and the lawn is striped.' }
+  };
+  var T = ES ? {
+    snowOff: 'Parar la nevada', snowOn: 'Que siga nevando', truck: 'Ahora conduce la camioneta, en la entrada.', blower: 'Ahora lleva la sopladora de nieve, en el camino.', still: 'Se muestra terminado y quieto, porque este dispositivo pide menos movimiento.',
+    label: { winter: 'El patio bajo la nieve. Las flechas o W A S D conducen la camioneta; la barra espaciadora cambia entre la camioneta y la sopladora de nieve.', spring: 'El patio en primavera. Las flechas o W A S D conducen la podadora.', summer: 'El patio en verano. Las flechas o W A S D conducen la podadora.', fall: 'El patio en otoño. Las flechas o W A S D conducen la podadora.' }
+  } : {
+    snowOff: 'Stop the snowfall', snowOn: 'Start the snowfall', truck: 'Driving the truck, on the drive.', blower: 'Walking the snow blower, on the walk.', still: 'Shown finished and still, because this device asks for less motion.',
+    label: { winter: 'The yard under snow. Arrow keys or W A S D drive the plow truck; the space bar changes between the truck and the snow blower.', spring: 'The yard in spring. Arrow keys or W A S D drive the mower.', summer: 'The yard in summer. Arrow keys or W A S D drive the mower.', fall: 'The yard in fall. Arrow keys or W A S D drive the mower.' }
   };
   var shown = -1, spoke = 0;
   function words(force) {
@@ -519,18 +596,21 @@
     $('yard-fill').style.transform = 'scaleX(' + p / 100 + ')';
     if (p < spoke) spoke = 0;
     if (done || p >= spoke + 25) { spoke = p; $('yard-live').textContent = $('yard-count').textContent; }
-    $('yard-rest').hidden = done; $('yard-again').textContent = s.again;
+    $('yard-rest').hidden = done; var ride = $('yard-ride'); if (ride) { ride.hidden = !done; ride.href = ride.getAttribute('data-to') + (season === 'winter' ? '#snow' : ''); } $('yard-again').textContent = s.again;
   }
   function finish() { clearAll(); done = true; auto = null; target = null; words(true); }
 
   /* ---- time ---- */
-  var last = 0, frame = 0, seen = true, paused = false;
+  var last = 0, lastGap = 0, frame = 0, seen = true, paused = false;
   function calm() { return still.matches; }
   function awake() { return !calm() && seen && !document.hidden && (!paused || target || keys.n || bits.length); }
   function wake() { if (!frame && awake()) { last = 0; frame = requestAnimationFrame(tick); } }
   function tick(t) {
-    frame = 0; var dt = Math.min(.04, last ? (t - last) / 1000 : .016); last = t;
-    if (keys.n) { auto = null; target = clampTo(me, { x: me.x + keys.x * 2.4, z: me.z + keys.z * 2.4 }); }
+    frame = 0; lastGap = last ? t - last : 0; var dt = Math.min(.04, last ? (t - last) / 1000 : .016); last = t;
+    if (keys.n) { // a tap moves a little; held, it gathers speed; Shift keeps it slow and exact
+      auto = null; keys.t += dt; var far = keys.fine ? .24 : .3 + Math.min(1, keys.t / .9) * 2.1, q = keys.x && keys.z ? .7071 : 1;
+      target = clampTo(me, { x: me.x + keys.x * far * q, z: me.z + keys.z * far * q });
+    }
     if (auto) {
       var w = auto.list[0];
       if (!w) { var q = auto.quick; auto = null; target = null; if (q) finish(); }
@@ -545,12 +625,12 @@
   }
 
   function start(show) {
-    root.setAttribute('data-season', season); doc.setAttribute('data-season', season);
-    park(); buildGround(); buildBack(); countCells(); smoke = []; makeFlakes(); spoke = 0; shown = -1;
+    root.setAttribute('data-season', season); doc.setAttribute('data-season', season); keys.held = {}; readKeys();
+    park(); buildGround(); dress(); buildBack(); countCells(); smoke = []; makeFlakes(); spoke = 0; shown = -1;
     $('yard-rest').textContent = SAY[season].rest;
     Array.prototype.forEach.call(root.querySelectorAll('[data-season-pick]'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-season-pick') === season ? 'true' : 'false'); });
     root.classList.toggle('is-winter', season === 'winter');
-    canvas.setAttribute('aria-label', season === 'winter' ? 'The yard under snow. Arrow keys drive the plow truck; the space bar changes between the truck and the snow blower.' : 'The yard in ' + season + '. Arrow keys drive the mower.');
+    canvas.setAttribute('aria-label', T.label[season]);
     if (calm()) { clearAll(); done = true; words(true); draw(0, false); return; }
     if (season === 'winter') rub(truck.x, truck.z + 3, truck.x, truck.z - 3.2, truck.w, 0);
     words(true); draw(0, false);
@@ -581,20 +661,28 @@
   canvas.addEventListener('pointerdown', aim);
   canvas.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse' && !auto) target = null; });
 
-  var keys = { x: 0, z: 0, n: 0, held: {} }, ARROWS = { ArrowLeft: 1, ArrowRight: 1, ArrowUp: 1, ArrowDown: 1 };
-  function readKeys() { var h = keys.held; keys.x = (h.ArrowRight ? 1 : 0) - (h.ArrowLeft ? 1 : 0); keys.z = (h.ArrowUp ? 1 : 0) - (h.ArrowDown ? 1 : 0); keys.n = keys.x || keys.z ? 1 : 0; if (!keys.n && !auto) target = null; }
+  // Arrow keys or W A S D steer, Shift slows down, Space changes machine in winter, Escape lets go. Tab always moves on,
+  // and once the yard is done (or shown still) the arrow keys scroll the page again.
+  var keys = { x: 0, z: 0, n: 0, t: 0, fine: false, held: {} }, STEER = { ArrowLeft: 'l', ArrowRight: 'r', ArrowUp: 'u', ArrowDown: 'd', KeyA: 'l', KeyD: 'r', KeyW: 'u', KeyS: 'd' };
+  function readKeys() {
+    var h = keys.held, on = function (d) { for (var c in h) if (STEER[c] === d) return 1; return 0; }, was = keys.n;
+    keys.x = on('r') - on('l'); keys.z = on('u') - on('d'); keys.n = keys.x || keys.z ? 1 : 0; if (!was) keys.t = 0; if (!keys.n && !auto) target = null;
+  }
   canvas.addEventListener('keydown', function (e) {
-    if (e.altKey || e.ctrlKey || e.metaKey) return;
-    if (ARROWS[e.key]) { e.preventDefault(); if (calm() || done) return; keys.held[e.key] = 1; readKeys(); wake(); }
-    else if (e.key === ' ' && season === 'winter') { e.preventDefault(); if (calm() || done || e.repeat) return; auto = null; me = me === truck ? blower : truck; target = null; $('yard-live').textContent = me === truck ? 'Driving the truck, on the drive.' : 'Walking the snow blower, on the walk.'; wake(); }
+    if (e.altKey || e.ctrlKey || e.metaKey) return; keys.fine = e.shiftKey;
+    if (e.key === 'Escape') { canvas.blur(); return; }
+    if (calm() || done) return;
+    if (STEER[e.code]) { e.preventDefault(); keys.held[e.code] = 1; readKeys(); wake(); }
+    else if (e.key === ' ' && season === 'winter') { e.preventDefault(); if (e.repeat) return; auto = null; me = me === truck ? blower : truck; target = null; $('yard-live').textContent = me === truck ? T.truck : T.blower; wake(); }
   });
-  canvas.addEventListener('keyup', function (e) { if (ARROWS[e.key]) { delete keys.held[e.key]; readKeys(); } });
+  canvas.addEventListener('keyup', function (e) { keys.fine = e.shiftKey; if (STEER[e.code]) { delete keys.held[e.code]; readKeys(); } });
   canvas.addEventListener('blur', function () { keys.held = {}; readKeys(); });
 
   Array.prototype.forEach.call(root.querySelectorAll('[data-season-pick]'), function (b) { b.addEventListener('click', function () { season = b.getAttribute('data-season-pick'); start(true); }); });
   $('yard-rest').addEventListener('click', rest);
   $('yard-again').addEventListener('click', function () { start(false); });
-  $('yard-pause').addEventListener('click', function () { paused = !paused; this.setAttribute('aria-pressed', paused ? 'true' : 'false'); this.textContent = paused ? 'Start the snowfall' : 'Stop the snowfall'; wake(); });
+  $('yard-pause').addEventListener('click', function () { paused = !paused; this.setAttribute('aria-pressed', paused ? 'true' : 'false'); this.textContent = paused ? T.snowOn : T.snowOff; wake(); });
+  Array.prototype.forEach.call(root.querySelectorAll('[data-look-pick]'), function (b) { b.addEventListener('click', function () { setLook(b.getAttribute('data-look-pick'), true); lookButtons(); draw(0, false); wake(); }); });
 
   /* ---- size, scheme, sight ---- */
   function size() {
@@ -607,11 +695,12 @@
     var oldW = W; if (!size()) return; buildBack(); makeFlakes();
     if (Math.abs(oldW - W) > 40 && !done) { start(false); return; } draw(0, false); wake();
   }, 160); });
-  function recolour() { buildBack(); draw(0, false); wake(); }
+  function recolour() { buildBack(); if (scene) scene.light(isDark()); draw(0, false); wake(); }
   if (darkQ.addEventListener) { darkQ.addEventListener('change', recolour); still.addEventListener('change', function () { start(false); controls(); }); }
   document.addEventListener('visibilitychange', wake);
   if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { seen = es[es.length - 1].isIntersecting; wake(); }).observe(canvas);
-  function controls() { root.classList.toggle('is-still', calm()); $('yard-help').textContent = calm() ? 'Shown finished and still, because this device asks for less motion.' : $('yard-help').getAttribute('data-words'); }
+  function controls() { root.classList.toggle('is-still', calm()); $('yard-help').textContent = calm() ? T.still : $('yard-help').getAttribute('data-words'); }
 
-  root.classList.add('is-ready'); size(); controls(); start(true);
+  root.classList.add('is-ready'); size(); controls();
+  setLook(window.Remember && window.Remember.get('wilsonslawn-look') === 'blocks' ? 'blocks' : 'real', false); lookButtons(); start(true);
 })();
