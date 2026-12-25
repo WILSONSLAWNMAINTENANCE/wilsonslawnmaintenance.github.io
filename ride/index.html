@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="/give/give.css">
 <link rel="stylesheet" href="/site.css">
 <title>The Ride · Wilson's Lawn</title>
-<meta name="description" content="A drive from the seat of the mower and the plow truck: an overgrown lawn until it is trimmed, then a snowed-in drive until it is clear, one step at a time.">
+<meta name="description" content="Drive the mower over a whole lawn and plow a parking lot in the truck. Or see both jobs done in five steps, from the driver's seat.">
 <link rel="canonical" href="https://wilsonslawnmaintenance.github.io/ride/">
 <link rel="alternate" hreflang="en" href="https://wilsonslawnmaintenance.github.io/ride/">
 <link rel="alternate" hreflang="es" href="https://wilsonslawnmaintenance.github.io/es/ride/">
@@ -20,7 +20,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://wilsonslawnmaintenance.github.io/ride/">
 <meta property="og:title" content="The ride · Wilson's Lawn Maintenance">
-<meta property="og:description" content="A drive from the seat of the mower and the plow truck: an overgrown lawn until it is trimmed, then a snowed-in drive until it is clear, one step at a time.">
+<meta property="og:description" content="Drive the mower over a whole lawn and plow a parking lot in the truck. Or see both jobs done in five steps, from the driver's seat.">
 </head>
 <body data-page="ride">
 <a class="skip" href="#main">Skip to the page</a>
@@ -42,30 +42,65 @@
 <section class="ride" id="ride" aria-labelledby="ride-h">
   <div class="ride-top">
     <h1 id="ride-h">Hop on</h1>
-    <p>From overgrown to trimmed, then from snowed in to clear, out of the driver's seat.</p>
+    <p>Mow the whole lawn, then plow the lot. Or take it in five steps, out of the driver's seat.</p>
     <a class="btn" id="ride-leave" href="/"><svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>Leave the ride</a>
   </div>
-  <div class="ride-stage" id="ride-stage" tabindex="0" role="application" aria-label="The ride. Up or W drives, down or S backs up, left and right steer, Escape leaves." aria-describedby="ride-help">
-    <canvas id="ride-lawn" class="ride-canvas" aria-hidden="true"></canvas>
-    <canvas id="ride-snow" class="ride-canvas" aria-hidden="true"></canvas>
-    <div class="ride-words" id="ride-words" aria-live="polite"></div>
+  <div class="ride-stage" id="ride-box">
+    <div class="ride-wheel" id="ride-stage" tabindex="0" role="application" aria-label="The ride. Up or W goes, down or S backs up, left and right steer, H shows how to drive, Escape leaves." aria-describedby="ride-help">
+      <canvas id="ride-free-lawn" class="ride-canvas" aria-hidden="true"></canvas>
+      <canvas id="ride-free-snow" class="ride-canvas" aria-hidden="true"></canvas>
+      <canvas id="ride-lawn" class="ride-canvas" aria-hidden="true"></canvas>
+      <canvas id="ride-snow" class="ride-canvas" aria-hidden="true"></canvas>
+    </div>
+    <div class="ride-card" id="ride-card" role="group" aria-labelledby="ride-card-h">
+      <h2 id="ride-card-h">How to drive</h2>
+      <div class="ride-keys">
+        <p><kbd>W</kbd> <kbd>↑</kbd> <span>Go</span></p>
+        <p><kbd>S</kbd> <kbd>↓</kbd> <span>Back up</span></p>
+        <p><kbd>A</kbd> <kbd>←</kbd> <span>Left</span></p>
+        <p><kbd>D</kbd> <kbd>→</kbd> <span>Right</span></p>
+        <p><kbd>Shift</kbd> <span>Slow and exact</span></p>
+      </div>
+      <p class="ride-touch">Hold the round buttons on the picture: your left thumb steers, your right thumb goes and backs up.</p>
+      <p class="for-lawn">The mower turns on the spot, all the way round. Mow the whole lawn: what is cut stays cut, and the little map shows what is left.</p>
+      <p class="for-snow">The truck steers only while it rolls. Push the snow past the edge of the lot, then back up and turn to line up the next pass.</p>
+      <div class="btns"><button type="button" class="btn primary" id="ride-start">Start driving</button><button type="button" class="btn" id="ride-tour">Show me in five steps</button></div>
+    </div>
+    <div class="ride-words ride-mine"><h2 id="ride-name">&nbsp;</h2><p class="ride-count" id="ride-count"></p><span class="yard-track" aria-hidden="true"><span id="ride-done"></span></span><p class="ride-hint" id="ride-hint"></p></div>
+    <div class="ride-words ride-told" id="ride-words" aria-live="polite"></div>
+    <div class="ride-side">
+      <button type="button" class="btn" id="ride-how" aria-expanded="true" aria-controls="ride-card"><svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.4"/><path d="M12 14.4V21"/><path d="M9.7 11.4 3.2 9.6"/><path d="m14.3 11.4 6.5-1.8"/></svg>How to drive</button>
+      <canvas class="ride-map" id="ride-map" aria-hidden="true"></canvas>
+    </div>
+    <div class="ride-pads ride-pads-l"><button type="button" data-pad="l" aria-label="Steer left"><svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></button><button type="button" data-pad="r" aria-label="Steer right"><svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button></div>
+    <div class="ride-pads ride-pads-r"><button type="button" data-pad="u" aria-label="Go"><svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg></button><button type="button" data-pad="d" aria-label="Back up"><svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg></button></div>
+    <p class="sr" id="ride-live" aria-live="polite"></p>
   </div>
   <div class="ride-bar">
+    <div class="ride-picks">
     <div class="yard-seasons" role="group" aria-label="Which ride">
       <button type="button" data-half-pick="lawn" aria-pressed="true">Lawn</button><button type="button" data-half-pick="snow" aria-pressed="false">Snow</button>
+    </div>
+    <div class="yard-seasons" role="group" aria-label="How to ride">
+      <button type="button" data-mode-pick="free" aria-pressed="true">Drive it</button><button type="button" data-mode-pick="steps" aria-pressed="false">Five steps</button>
+    </div>
     </div>
     <div class="ride-steps" role="group" aria-label="The steps"><span class="ride-track" aria-hidden="true"><span id="ride-fill"></span></span><button type="button" data-stop aria-label="Go to step 1">1</button><button type="button" data-stop aria-label="Go to step 2">2</button><button type="button" data-stop aria-label="Go to step 3">3</button><button type="button" data-stop aria-label="Go to step 4">4</button><button type="button" data-stop aria-label="Go to step 5">5</button></div>
     <div class="ride-do">
       <button type="button" class="btn" id="ride-pause" aria-pressed="false">Stop the snowfall</button>
       <button type="button" class="btn" id="ride-back">Back a step</button>
-      <button type="button" class="btn primary" id="ride-on">Start driving</button>
+      <button type="button" class="btn primary" id="ride-on">Drive on</button>
+      <button type="button" class="btn" id="ride-view">Driver's seat</button>
+      <button type="button" class="btn" id="ride-again">Let it grow back</button>
+      <button type="button" class="btn" id="ride-finish">Finish it for me</button>
+      <button type="button" class="btn primary" id="ride-next" hidden>Now the parking lot</button>
       <a class="btn" id="ride-quote" href="/work/#quote" hidden>Get ready for a quote</a>
     </div>
-    <p class="yard-help" id="ride-help">Press the button and it drives to the next step. Or press Tab to reach the picture and drive it yourself: <kbd>↑</kbd> or <kbd>W</kbd> goes, <kbd>↓</kbd> or <kbd>S</kbd> backs up, <kbd>←</kbd> <kbd>→</kbd> steer, <kbd>Shift</kbd> is slow. <span id="ride-still"></span></p>
+    <p class="yard-help" id="ride-help"><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or the arrow keys drive, <kbd>Shift</kbd> is slow, <kbd>H</kbd> shows how again, <kbd>Esc</kbd> leaves. On a touch screen, hold the round buttons on the picture. <span id="ride-still"></span></p>
   </div>
 </section>
 <div class="ride-list">
-  <h2>The same ride in words</h2>
+  <h2>The five steps in words</h2>
   <p class="under">The drawing is nobody's house. Each tip comes from the guide it links to, where the public page behind it is named.</p>
   <h2 class="ride-h">On the mower</h2>
   <ol class="steps" id="steps-lawn">
@@ -106,6 +141,8 @@
 <script src="/cookie/remembers.js"></script>
 <script src="/cookie/cookie.js"></script>
 <script src="/yard/scene3d.js"></script>
+<script src="/ride/drive.js"></script>
+<script src="/ride/free.js"></script>
 <script src="/ride/ride.js"></script>
 <script src="/nav/nav.js"></script>
 </body>

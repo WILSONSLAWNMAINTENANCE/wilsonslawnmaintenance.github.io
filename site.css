@@ -205,6 +205,9 @@ kbd { display: inline-block; min-width: 1.6em; margin: 0 .1em; padding: 0 .35em;
 .yard-do { display: flex; flex-wrap: wrap; gap: .4rem; }
 .yard-do .btn { min-height: 40px; padding: .5rem .95rem; font-size: .93rem; }
 .yard [hidden], .yard:not(.is-winter) #yard-pause, .is-still .yard-do > :not(#yard-ride) { display: none; }
+.yard .yard-do #yard-ride { min-height: 48px; padding: .6rem 1.3rem; font-size: 1.05rem; box-shadow: 0 0 0 4px color-mix(in srgb, var(--sun) 65%, transparent); }
+@media (prefers-reduced-motion: no-preference) { .yard.is-done #yard-ride { animation: ride-call 1.9s ease-in-out 16; } .yard.is-done #yard-ride:focus-visible { animation: none; } }
+@keyframes ride-call { 50% { transform: scale(1.06); box-shadow: 0 0 0 8px color-mix(in srgb, var(--sun) 70%, transparent), 0 0 44px 18px color-mix(in srgb, var(--sun) 75%, transparent); } }
 .yard-seasons { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--card); }
 .yard-seasons button { font: 700 .93rem/1 var(--font); min-height: 40px; padding: 0 .85rem; border: 0; border-left: 1px solid var(--line); background: none; color: var(--ink); cursor: pointer; }
 .yard-seasons button:first-child { border-left: 0; }
@@ -230,9 +233,38 @@ kbd { display: inline-block; min-width: 1.6em; margin: 0 .1em; padding: 0 .35em;
 .ride-top .btn { flex: none; }
 .ride-stage { position: relative; display: none; height: clamp(340px, calc(100svh - 296px), 900px); background: var(--tint); }
 .is-on .ride-stage { display: block; }
-.ride-stage:focus-visible { outline: 4px solid var(--sun); outline-offset: -4px; }
+.ride-wheel { position: absolute; inset: 0; }
+.ride-wheel:focus { outline: none; }
+.ride-wheel:focus-visible::after { content: ""; position: absolute; inset: 0; border: 4px solid var(--sun); pointer-events: none; }
 .ride-canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; visibility: hidden; }
-.ride[data-half="lawn"] #ride-lawn, .ride[data-half="snow"] #ride-snow { visibility: visible; }
+.ride[data-mode="steps"][data-half="lawn"] #ride-lawn, .ride[data-mode="steps"][data-half="snow"] #ride-snow, .ride[data-mode="free"][data-half="lawn"] #ride-free-lawn, .ride[data-mode="free"][data-half="snow"] #ride-free-snow { visibility: visible; }
+.ride [hidden], .ride-stage .btn[hidden], .ride[data-mode="free"] :is(.ride-steps, #ride-back, #ride-on, .ride-told), .ride[data-mode="steps"] :is(#ride-view, #ride-again, #ride-finish, #ride-next, .ride-mine, .ride-map), .is-card :is(.ride-words, .ride-side, .ride-pads), .ride[data-half="snow"] .for-lawn, .ride[data-half="lawn"] .for-snow { display: none; }
+/* how to drive: on the picture before the start, and again from the button in the corner or H */
+.ride-card { position: absolute; left: max(16px, calc(50% - 31rem)); top: 50%; transform: translateY(-50%); width: min(24rem, calc(100% - 32px)); max-height: calc(100% - 16px); overflow: auto; padding: 1rem 1.3rem 1.1rem; border-radius: 14px; background: var(--card); color: var(--ink); box-shadow: 0 10px 40px rgba(0, 0, 0, .35); }
+.ride-card h2 { margin: 0 0 .5rem; font-size: 1.5rem; line-height: 1.1; }
+.ride-card > p { margin: .6rem 0 0; line-height: 1.4; }
+.ride-card .btns { margin: .9rem 0 0; }
+.ride-keys { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem 1rem; }
+.ride-keys p { margin: 0; line-height: 1.6; } .ride-keys p:last-child { grid-column: 1 / -1; } .ride-keys span { margin-left: .35rem; font-weight: 700; } .ride-keys kbd { min-width: 1.9em; font-size: .95rem; }
+.ride-touch { display: none; }
+.ride-side { position: absolute; right: max(16px, calc(50% - 31rem)); top: 16px; display: flex; flex-direction: column; align-items: flex-end; gap: .6rem; }
+.ride-side .btn { min-height: 44px; background: var(--card); box-shadow: var(--shadow); }
+.ride-map { width: 150px; height: auto; border-radius: 8px; border: 3px solid var(--card); box-shadow: var(--shadow); }
+.ride-mine h2 { margin: 0; font-size: 1.05rem; line-height: 1.2; }
+.ride-mine .ride-count { font-size: 1.45rem; font-weight: 800; line-height: 1.2; }
+.ride-mine .ride-hint { margin-top: .5rem; min-height: 2.8em; color: var(--soft); font-size: .95rem; }
+.ride-mine { width: min(17rem, calc(100% - 32px)); }
+#ride-done { display: block; height: 100%; background: var(--hot); transform: scaleX(0); transform-origin: 0 50%; }
+.ride-picks { display: flex; flex-wrap: wrap; gap: .5rem; }
+.ride[data-mode="free"] .ride-bar { grid-template-columns: auto 1fr; }
+/* the round buttons for thumbs: only where there is a touch screen */
+.ride-pads { position: absolute; bottom: 14px; display: none; gap: 12px; }
+.ride-pads-l { left: 14px; } .ride-pads-r { right: 14px; flex-direction: column; }
+.ride-pads button { display: grid; place-items: center; width: 64px; height: 64px; padding: 0; border: 2px solid var(--accent); border-radius: 50%; background: color-mix(in srgb, var(--card) 86%, transparent); color: var(--ink); touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.ride-pads button .i { width: 30px; height: 30px; pointer-events: none; }
+.ride-pads button.is-down { background: var(--accent); color: var(--on-accent); }
+@media (any-pointer: coarse) { .ride:not(.is-card) .ride-pads { display: flex; } .ride-touch { display: block; } }
+@media (hover: none) and (pointer: coarse) { .ride-keys { display: none; } }
 .ride-words { position: absolute; left: max(16px, calc(50% - 31rem)); top: 16px; width: min(22rem, calc(100% - 32px)); padding: .8rem 1rem .9rem; border-radius: 10px; background: var(--card); color: var(--ink); box-shadow: var(--shadow); }
 .ride-words h3 { font-size: 1.45rem; line-height: 1.1; margin: .1rem 0 .35rem; }
 .ride-words p { margin: 0; line-height: 1.4; }
@@ -256,7 +288,12 @@ kbd { display: inline-block; min-width: 1.6em; margin: 0 .1em; padding: 0 .35em;
   .ride-top { flex-wrap: wrap; } .ride-top h1 { flex: 1; } .ride-top p { order: 3; flex-basis: 100%; }
   .ride-stage { height: auto; padding-top: clamp(260px, 42svh, 420px); } .ride-canvas { height: clamp(260px, 42svh, 420px); }
   .ride-words { position: static; width: auto; min-height: 9.5rem; border-radius: 0; box-shadow: none; } .ride-words h3 { font-size: 1.2rem; }
-  .ride-bar { grid-template-columns: 1fr; } .ride-bar .yard-seasons { justify-self: start; }
+  .ride-bar, .ride[data-mode="free"] .ride-bar { grid-template-columns: 1fr; } .ride-bar .yard-seasons { justify-self: start; }
+  .ride[data-mode="free"] .ride-stage { padding-top: clamp(320px, 50svh, 520px); } .ride[data-mode="free"] .ride-canvas { height: clamp(320px, 50svh, 520px); }
+  .is-card.ride .ride-stage { padding: 14px; } .is-card.ride .ride-canvas { height: 100%; } .ride-card { position: relative; left: auto; top: auto; transform: none; width: auto; max-height: none; }
+  .ride-stage .ride-mine { width: auto; min-height: 0; } .ride-mine .ride-hint { min-height: 1.4em; }
+  .ride-side { top: 10px; right: 10px; } .ride-map { width: 96px; }
+  .ride-pads { bottom: auto; top: calc(clamp(260px, 42svh, 420px) - 14px); transform: translateY(-100%); } .ride[data-mode="free"] .ride-pads { top: calc(clamp(320px, 50svh, 520px) - 14px); }
 }
 
 /* the work, in pictures */

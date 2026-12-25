@@ -595,8 +595,8 @@
     $('yard-count').textContent = done ? s.end : s.thing + ': ' + p + '% ' + s.did;
     $('yard-fill').style.transform = 'scaleX(' + p / 100 + ')';
     if (p < spoke) spoke = 0;
-    if (done || p >= spoke + 25) { spoke = p; $('yard-live').textContent = $('yard-count').textContent; }
-    $('yard-rest').hidden = done; var ride = $('yard-ride'); if (ride) { ride.hidden = !done; ride.href = ride.getAttribute('data-to') + (season === 'winter' ? '#snow' : ''); } $('yard-again').textContent = s.again;
+    if (done || p >= spoke + 25) { spoke = p; $('yard-live').textContent = $('yard-count').textContent + (done && $('yard-ride') ? ' ' + $('yard-ride').textContent + '.' : ''); }
+    $('yard-rest').hidden = done; var ride = $('yard-ride'); root.classList.toggle('is-done', !!done); if (ride) { ride.hidden = !done; ride.href = ride.getAttribute('data-to') + (season === 'winter' ? '#snow' : ''); } $('yard-again').textContent = s.again;
   }
   function finish() { clearAll(); done = true; auto = null; target = null; words(true); }
 
