@@ -119,7 +119,7 @@
     for (s = -1; s <= 1; s += 2) { m.rod([s * 1.66, .95, 3.1], [s * 1.72, 1.75, 3.1], .012, '#ff7a1a', M.paint); m.rod([s * .7, .5, 2.84], [s * .34, .5, 2.25], .05, '#26282b', M.paint); }
     m.box(-.4, .4, .42, .55, 2.2, 2.95, '#26282b', M.paint, .03); m.rod([0, .55, 2.35], [0, .85, 2.84], .04, '#9aa0a6', M.metal);
   }
-  function truck(seat) { // a dark pickup with the plow on, the way the business's own picture shows it
+  function truck(seat, bare) { // a dark pickup with the plow on, the way the business's own picture shows it
     var m = new Mesh(), body = '#20242b', s, i;
     m.box(-1.02, 1.02, .52, 1.14, -2.75, 2.2, body, M.paint, .1); m.box(-.98, .98, 1.05, 1.27, .78, 2.16, body, M.paint, .1, function (p) { return [p[0], p[1] - Math.max(0, p[2] - .8) * .05, p[2]]; });
     m.box(-.42, .42, 1.2, 1.3, .95, 2.0, body, M.paint, .05, function (p) { return [p[0], p[1] - Math.max(0, p[2] - .8) * .05, p[2]]; });
@@ -144,7 +144,7 @@
     m.box(-.97, .97, 1.14, 1.92, -.92, .86, '#1b2a36', M.glass, .06, lean); m.box(-.88, .88, 1.88, 1.98, -.84, .4, body, M.paint, .05);
     for (s = -1; s <= 1; s += 2) [[.86, 1], [-.02, 0], [-.92, 1]].forEach(function (q) { m.rod(lean([s * .97, 1.12, q[0]]), lean([s * .975, 1.92, q[0]]), q[1] ? .05 : .04, body, M.paint, .045, 8); });
     m.rod([0, 1.96, -.2], [0, 2.02, -.2], .13, '#17181a', 0, .13, 14); m.rod([0, 2.02, -.2], [0, 2.17, -.2], .11, '#ff9d1e', M.amber, .09, 14);
-    blade(m); return m;
+    if (!bare) blade(m); return m;
   }
   function cab(m) { // the same truck from the driver's seat
     var d = '#24272c', s, i;
@@ -249,8 +249,11 @@
     'vec3 lamps(vec3 p,vec3 n){vec3 r=vec3(0.);for(int i=0;i<4;i++){vec3 d=uPt[i].xyz-p;float l=length(d),k=max(0.,1.-l/uPt[i].w);r+=uPtC[i]*k*k*(.35+.65*max(0.,dot(n,d/l)));}return r;}\n' +
     'vec3 lit(vec3 alb,vec3 n,vec3 p,float sh,float wrap){float d=max(0.,(dot(n,uSun)+wrap)/(1.+wrap));return alb*(uSunC*d*sh+mix(uGndC,uSkyC,n.y*.5+.5)+lamps(p,n));}\n' +
     'vec3 fin(vec3 c,vec3 p){c=pow(c/(1.+c*.12)*1.06,vec3(1./2.2));float f=distance(p,uEye)*uFogK;return mix(c,uFog,1.-exp(-f*sqrt(f)));}\n';
-  var FIELD = 'uniform sampler2D uF,uZ;uniform vec4 uR;uniform float uDeep;\nvec2 fu(vec2 p){return (p-uR.xy)/uR.zw;}\n' +
-    'float rise(vec2 p){vec4 f=texture(uF,fu(p));float r=no(p*.45).r-.5,q=no(p*2.6).g-.5;return uSnow*(f.r*(uDeep+r*.13)+f.b*(.78+q*.55));}\n';
+  var FIELD = 'uniform sampler2D uF,uZ;uniform vec4 uR;uniform float uDeep,uTall,uPushH;uniform vec4 uPush;\nvec2 fu(vec2 p){return (p-uR.xy)/uR.zw;}\n' +
+    'float heap(vec2 p){if(uPushH<=0.)return 0.;vec2 d=p-uPush.xy;float u=abs(d.x*uPush.w-d.y*uPush.z),v=d.x*uPush.z+d.y*uPush.w;return uPushH*smoothstep(-.25,.1,v)*(1.-smoothstep(.25,1.8,v))*(1.-smoothstep(1.35,2.,u));}\n' + // the same shape as HEAP below
+    'float rise(vec2 p){vec4 f=texture(uF,fu(p));float r=no(p*.45).r-.5,q=no(p*2.6).g-.5;return uSnow*(f.r*(uDeep+r*.13)+min(1.,f.b+heap(p))*(.78+q*.55)*uTall);}\n';
+  function heapAt(u, v) { return step01(-.25, .1, v) * (1 - step01(.25, 1.8, v)) * (1 - step01(1.35, 2, Math.abs(u))); }
+  var HEAP = (function () { var t = 0; for (var u = -2; u < 2; u += .05) for (var v = -.25; v < 1.8; v += .05) t += heapAt(u, v) * .0025; return t; })(); // how much one heap of full height holds
   var S = {
     mesh: [HEAD + 'layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in vec3 aC;layout(location=3)in float aM;uniform mat4 uVP,uM;out vec3 vP,vN,vC,vL;flat out float vM;void main(){vec4 w=uM*vec4(aP,1.);vP=w.xyz;vL=aP;vN=mat3(uM)*aN;vC=aC;vM=aM;gl_Position=uVP*w;}',
       HEAD + LIT + 'uniform float uOwn;uniform vec3 uLand[3];in vec3 vP,vN,vC,vL;flat in float vM;out vec4 o;\n' +
@@ -296,7 +299,7 @@
     dot: [HEAD + 'layout(location=0)in vec4 aP;layout(location=1)in vec4 aC;uniform mat4 uVP;uniform float uPx;out vec4 vC;void main(){vC=aC;gl_Position=uVP*vec4(aP.xyz,1.);gl_PointSize=clamp(aP.w*uPx/gl_Position.w,1.,900.);}',
       HEAD + 'in vec4 vC;out vec4 o;void main(){vec2 q=gl_PointCoord*2.-1.;float d=dot(q,q);if(d>1.)discard;float a=abs(vC.a)*(vC.a<0.?pow(1.-d,2.2):smoothstep(1.,.35,d));o=vec4(vC.rgb*a,vC.a<0.?0.:a);}'],
     sky: [HEAD + 'const vec2 P[3]=vec2[3](vec2(-1.,-1.),vec2(3.,-1.),vec2(-1.,3.));out vec2 v;void main(){v=P[gl_VertexID];gl_Position=vec4(v,.99999,1.);}',
-      HEAD + 'uniform vec3 uA,uB;uniform float uHz,uNight,uAsp;uniform sampler2D uNo;in vec2 v;out vec4 o;float fb(vec2 p){vec2 i=floor(p),f=p-i;return textureLod(uNo,(i+f*f*(3.-2.*f)+.5)/256.,0.).r;}void main(){float t=clamp((1.-v.y)/(1.-uHz),0.,1.);vec3 c=mix(uA,uB,pow(t,1.15));vec2 q=vec2(v.x*uAsp*.11/(1.35-t),t*.5);float n=fb(q*22.)*.55+fb(q*47.+3.)*.3+fb(q*98.+7.)*.15;float k=smoothstep(.5,.72,n)*smoothstep(.12,.45,t)*(1.-uNight*.75);c=mix(c,mix(vec3(1.),uB*1.35,uNight),k*.55);o=vec4(c,1.);}'],
+      HEAD + 'uniform vec3 uA,uB;uniform float uHz,uNight,uAsp,uTurn;uniform sampler2D uNo;in vec2 v;out vec4 o;float fb(vec2 p){vec2 i=floor(p),f=p-i;return textureLod(uNo,(i+f*f*(3.-2.*f)+.5)/256.,0.).r;}void main(){float t=clamp((1.-v.y)/(1.-uHz),0.,1.);vec3 c=mix(uA,uB,pow(t,1.15));vec2 q=vec2((v.x*uAsp+uTurn)*.11/(1.35-t),t*.5);float n=fb(q*22.)*.55+fb(q*47.+3.)*.3+fb(q*98.+7.)*.15;float k=smoothstep(.5,.72,n)*smoothstep(.12,.45,t)*(1.-uNight*.75);c=mix(c,mix(vec3(1.),uB*1.35,uNight),k*.55);o=vec4(c,1.);}'],
     depth: [HEAD + 'layout(location=0)in vec3 aP;uniform mat4 uVP,uM;void main(){gl_Position=uVP*uM*vec4(aP,1.);}', HEAD + 'out vec4 o;void main(){o=vec4(1.);}']
   };
 
@@ -308,7 +311,8 @@
   };
 
   /* ---- a scene ---- */
-  // o: { x0,x1,z0,z1 the ground; zones(ctx,u,v) paints it; stand(kit) puts things on it; tufts; wrap; flat }
+  // o: { x0,x1,z0,z1 the ground; zones(ctx,u,v) paints it; stand(kit) puts things on it; tufts; wrap; flat;
+  //      round: land on every side, for a machine that can face any way; step: the ground's own mesh; tall: how high a pile stands }
   function make(canvas, o) {
     var gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'default', failIfMajorPerformanceCaveat: !!o.careful });
     if (!gl) return null;
@@ -334,13 +338,13 @@
     }
     // units: 0 noise, 1 field, 2 zones, 3 shadow
     seed = 99; var N = 256, nd = new Uint8Array(N * N * 4); for (var i = 0; i < nd.length; i++) nd[i] = rnd() * 256; tex(0, N, N, nd, gl.LINEAR, gl.REPEAT, true);
-    var RES = o.res || 20, FW = Math.round((o.x1 - o.x0) * RES), FH = Math.round((o.z1 - o.z0) * RES), field = new Uint8Array(FW * FH * 4), paved = new Uint8Array(FW * FH), edge = new Float32Array(FW * FH);
+    var RES = o.res || 20, FW = Math.round((o.x1 - o.x0) * RES), FH = Math.round((o.z1 - o.z0) * RES), field = new Uint8Array(FW * FH * 4), paved = new Uint8Array(FW * FH), bare = new Uint8Array(FW * FH), edge = new Float32Array(FW * FH);
     tex(1, FW, FH, field, gl.LINEAR, gl.CLAMP_TO_EDGE);
     (function () { // the zones: red is the drive, green the walk, blue the mulch
       var c = document.createElement('canvas'); c.width = FW; c.height = FH; var x = c.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#000'; x.fillRect(0, 0, FW, FH);
       o.zones(x, function (v) { return (v - o.x0) * RES; }, function (v) { return (v - o.z0) * RES; }, RES);
       var d = x.getImageData(0, 0, FW, FH).data; tex(2, FW, FH, new Uint8Array(d.buffer), gl.LINEAR, gl.CLAMP_TO_EDGE);
-      for (var i = 0; i < paved.length; i++) paved[i] = Math.max(d[i * 4], d[i * 4 + 1]) > 100 ? 1 : 0;
+      for (var i = 0; i < paved.length; i++) { paved[i] = Math.max(d[i * 4], d[i * 4 + 1]) > 100 ? 1 : 0; bare[i] = Math.max(d[i * 4], d[i * 4 + 1], d[i * 4 + 2]) > 76 ? 1 : 0; }
       var R = Math.round(.8 * RES), t = new Float32Array(paved.length), a, b, s; // a blur, twice, is the distance from the edge
       for (b = 0; b < FH; b++) { s = 0; for (a = -R; a < FW; a++) { if (a + R < FW) s += paved[b * FW + a + R]; if (a - R - 1 >= 0) s -= paved[b * FW + a - R - 1]; if (a >= 0) t[b * FW + a] = s / (2 * R + 1); } }
       for (a = 0; a < FW; a++) { s = 0; for (b = -R; b < FH; b++) { if (b + R < FH) s += t[(b + R) * FW + a]; if (b - R - 1 >= 0) s -= t[(b - R - 1) * FW + a]; if (b >= 0) edge[b * FW + a] = s / (2 * R + 1); } }
@@ -350,7 +354,7 @@
     gl.bindFramebuffer(gl.FRAMEBUFFER, shF); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, shT, 0); gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
 
     // the ground's own mesh, fine enough for a bank of snow
-    var GW = o.wrap ? 44 : o.x1 - o.x0, GD = o.wrap ? 62 : o.z1 - o.z0, st = small ? .16 : o.wrap ? .13 : .11, gx = Math.round(GW / st), gz = Math.round(GD / st), gp = new Float32Array((gx + 1) * (gz + 1) * 2), gi = new Uint32Array(gx * gz * 6), q = 0, r, c;
+    var GW = o.wrap ? 44 : o.x1 - o.x0, GD = o.wrap ? 62 : o.z1 - o.z0, st = o.step ? o.step * (small ? 1.5 : 1) : small ? .16 : o.wrap ? .13 : .11, gx = Math.round(GW / st), gz = Math.round(GD / st), gp = new Float32Array((gx + 1) * (gz + 1) * 2), gi = new Uint32Array(gx * gz * 6), q = 0, r, c;
     for (r = 0; r <= gz; r++) for (c = 0; c <= gx; c++) { gp[q++] = c * GW / gx; gp[q++] = r * GD / gz; } q = 0;
     for (r = 0; r < gz; r++) for (c = 0; c < gx; c++) { var v0 = r * (gx + 1) + c; gi[q++] = v0; gi[q++] = v0 + 1; gi[q++] = v0 + gx + 2; gi[q++] = v0; gi[q++] = v0 + gx + 2; gi[q++] = v0 + gx + 1; }
     var gv = vao(gp, 2, [[0, 2]]); gl.bindVertexArray(gv.a); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, gi, gl.STATIC_DRAW); gl.bindVertexArray(null);
@@ -360,11 +364,11 @@
 
     var MACH = {}, still = null, leaves = null, land = null, L = null, air = null, season = '', dark = false, glowPts = [], dyn = gl.createBuffer(), dynA = gl.createVertexArray();
     gl.bindVertexArray(dynA); gl.bindBuffer(gl.ARRAY_BUFFER, dyn); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 32, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 32, 16); gl.bindVertexArray(null);
-    (o.machines || ['mower', 'truck', 'blower']).forEach(function (n) { MACH[n] = solid(n === 'mower' ? mower() : n === 'truck' ? truck() : n === 'blower' ? blower() : n === 'mowerSeat' ? mower(true) : truck(true)); });
+    (o.machines || ['mower', 'truck', 'blower']).forEach(function (n) { MACH[n] = solid(n === 'mower' ? mower() : n === 'truck' ? truck() : n === 'blower' ? blower() : n === 'truckBare' ? truck(false, true) : n === 'blade' ? (function (m) { blade(m); return m; })(new Mesh()) : n === 'mowerSeat' ? mower(true) : truck(true)); });
 
     function farLand() { // the hills of southern York County, all round; it dips out of sight under the ground's own mesh
       var m = new Mesh(), xs = [], zs = [], f = o.flat || { x0: o.x0, x1: o.x1, z0: o.z0, z1: o.z1 }, e = 0, d = 3, a, b;
-      while (e < 420) { xs.push(f.x1 + e); xs.unshift(f.x0 - e); zs.push(f.z1 + e); if (o.wrap || e < 14) zs.unshift(f.z0 - e); e += d; d *= 1.17; } xs.push(f.x0 + .5, f.x1 - .5); zs.push(f.z0 + .5, f.z1 - .5); function up(a, b) { return a - b; } xs.sort(up); zs.sort(up);
+      while (e < 420) { xs.push(f.x1 + e); xs.unshift(f.x0 - e); zs.push(f.z1 + e); if (o.wrap || o.round || e < 14) zs.unshift(f.z0 - e); e += d; d *= 1.17; } xs.push(f.x0 + .5, f.x1 - .5); zs.push(f.z0 + .5, f.z1 - .5); function up(a, b) { return a - b; } xs.sort(up); zs.sort(up);
       function h(x, z) { if (x > f.x0 && x < f.x1 && z > f.z0 && z < f.z1) return -1.6; var out = Math.max(f.x0 - x, x - f.x1, z - f.z1, f.z0 - z, 0), g = step01(o.near || 14, 170, out); return (season === 'winter' ? .2 : -.02) + (o.hills || 1) * g * (9 + 6 * Math.sin(x / 47 + 1.2) + 5 * Math.sin(x / 23 + z / 61) + 4 * Math.sin(z / 37 + 2) + out * .03); }
       function n(x, z) { var q = 2; if (x > f.x0 - 1 && x < f.x1 + 1 && z < f.z1 + 1) return [0, 1, 0]; return norm([h(x - q, z) - h(x + q, z), 2 * q, h(x, z - q) - h(x, z + q)]); }
       for (b = 0; b < zs.length - 1; b++) for (a = 0; a < xs.length - 1; a++) [[a, b], [a, b + 1], [a + 1, b + 1], [a, b], [a + 1, b + 1], [a + 1, b]].forEach(function (t) { var x = xs[t[0]], z = zs[t[1]]; m.vert([x, h(x, z), z], n(x, z), [1, 1, 1], M.land); });
@@ -372,7 +376,7 @@
     }
     function lumps(x, z) { return .62 + .2 * Math.sin(x * 2.3 + z * 1.9) + .18 * Math.sin(z * 3.1 - x * 1.7 + 1); }
     var api = {
-      gl: gl, field: field, small: small,
+      gl: gl, field: field, small: small, wide: FW, deep: FH, res: RES, bare: bare, paved: paved,
       season: function (s, look, isDark, month) {
         season = s; L = look; free(still); free(leaves); free(land); glowPts = [];
         var hills = farLand(); land = solid(hills); var m = new Mesh(), lv = new Leaves(), snow = s === 'winter'; seed = 31;
@@ -406,6 +410,21 @@
         api.paint(i0, j0, i1 - i0, j1 - j0);
       },
       clear: function () { for (var n = 0; n < FW * FH; n++) { if (season !== 'winter') field[n * 4] = 0; else if (paved[n]) field[n * 4] = 0; else field[n * 4 + 2] = Math.max(field[n * 4 + 2], api.bankAt(n) * 255); } api.paint(0, 0, FW, FH); },
+      // the plow, for a lot: `scoop` takes the snow under the blade and says how much, `leave` sets a load down as one
+      // heap ahead of the blade, `spill` lets some roll off one end. Snow is counted in square metres of a full pile.
+      near: function (x, z, a, size, f) { // every cell near a point, with its place seen from the blade: u to the right, v ahead
+        var s = Math.sin(a), c = Math.cos(a), i0 = Math.max(0, Math.floor((x - size - o.x0) * RES)), i1 = Math.min(FW, Math.ceil((x + size - o.x0) * RES)), j0 = Math.max(0, Math.floor((z - size - o.z0) * RES)), j1 = Math.min(FH, Math.ceil((z + size - o.z0) * RES));
+        for (var j = j0; j < j1; j++) for (var i = i0; i < i1; i++) { var dx = o.x0 + (i + .5) / RES - x, dz = o.z0 + (j + .5) / RES - z; f((j * FW + i) * 4, dx * c - dz * s, dx * s + dz * c, j * FW + i); }
+        api.paint(i0, j0, i1 - i0, j1 - j0);
+      },
+      scoop: function (x, z, a, back, width) {
+        var got = 0; api.near(x, z, a, 2.2, function (q, u, v, n) { if (Math.abs(u) > width / 2 || v > .12 || v < -back) return; got += field[q + 2]; field[q + 2] = 0; if (paved[n]) { got += field[q] * .03; field[q] = 0; } });
+        return got / 255 / RES / RES;
+      },
+      leave: function (x, z, a, load) { var h = Math.min(1, load / HEAP) * 255; api.near(x, z, a, 2.8, function (q, u, v) { field[q + 2] = Math.min(255, field[q + 2] + h * heapAt(u, v)); }); },
+      spill: function (x, z, a, side, load) { var h = load / .34 * 255; api.near(x, z, a, 2.8, function (q, u, v) { var k = (1 - step01(.1, .5, Math.abs(u - side * 2.15))) * (1 - step01(.1, .45, Math.abs(v + .1))); if (k) field[q + 2] = Math.min(255, field[q + 2] + h * k); }); },
+      deepAt: function (x, z) { var i = Math.floor((x - o.x0) * RES), j = Math.floor((z - o.z0) * RES), q = (j * FW + i) * 4; return i < 0 || j < 0 || i >= FW || j >= FH ? 0 : (field[q + 2] + field[q] * .03) / 255; },
+      heap: HEAP,
       size: function (w, h) { if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } },
       // f: { vp, eye, hz (the horizon, -1 to 1), centre [x,z], reach, machines [{kind,x,y,z,a,s}], lamps [[x,y,z,r,colour]], dots Float32Array, n, glows, time, sky }
       render: function (f) {
@@ -421,7 +440,7 @@
         gl.useProgram(P.leaf.p); shared(P.leaf.u, f, sh); gl.uniform1f(P.leaf.u.uPass, 1); gl.uniformMatrix4fv(P.leaf.u.uVP, false, sh); gl.bindVertexArray(leaves.a); gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, leaves.n);
         gl.disable(gl.POLYGON_OFFSET_FILL); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, shT);
         // the picture
-        gl.viewport(0, 0, w, h); gl.clear(gl.DEPTH_BUFFER_BIT); gl.depthMask(false); gl.useProgram(P.sky.p); u = P.sky.u; gl.uniform3fv(u.uA, sky[0]); gl.uniform3fv(u.uB, sky[1]); gl.uniform1f(u.uHz, f.hz); gl.uniform1f(u.uNight, dark ? 1 : 0); gl.uniform1f(u.uAsp, w / h); gl.uniform1i(u.uNo, 0); gl.bindVertexArray(dynA); gl.disableVertexAttribArray(0); gl.disableVertexAttribArray(1); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.enableVertexAttribArray(0); gl.enableVertexAttribArray(1); gl.depthMask(true);
+        gl.viewport(0, 0, w, h); gl.clear(gl.DEPTH_BUFFER_BIT); gl.depthMask(false); gl.useProgram(P.sky.p); u = P.sky.u; gl.uniform3fv(u.uA, sky[0]); gl.uniform3fv(u.uB, sky[1]); gl.uniform1f(u.uHz, f.hz); gl.uniform1f(u.uNight, dark ? 1 : 0); gl.uniform1f(u.uAsp, w / h); gl.uniform1f(u.uTurn, f.turn || 0); gl.uniform1i(u.uNo, 0); gl.bindVertexArray(dynA); gl.disableVertexAttribArray(0); gl.disableVertexAttribArray(1); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.enableVertexAttribArray(0); gl.enableVertexAttribArray(1); gl.depthMask(true);
         function start(p) { gl.useProgram(p.p); shared(p.u, f, sh); gl.uniformMatrix4fv(p.u.uVP, false, f.vp); return p.u; }
         u = start(P.ground); hues(u); if (o.wrap) gl.uniform2f(u.uO, -GW / 2, Math.floor((f.eye[2] - 3) / (GD / gz)) * (GD / gz)); else gl.uniform2f(u.uO, o.x0, o.z0); gl.bindVertexArray(gv.a); gl.drawElements(gl.TRIANGLES, gi.length, gl.UNSIGNED_INT, 0);
         u = start(P.mesh); gl.uniform3fv(u.uLand, [].concat(air.land[0], air.land[1], air.land[2])); gl.uniform1f(u.uOwn, 0); gl.uniformMatrix4fv(u.uM, false, I); [land, still].forEach(function (m) { gl.bindVertexArray(m.a); gl.drawArrays(gl.TRIANGLES, 0, m.n); });
@@ -438,7 +457,7 @@
     function hues(u) { var t = L.tall || ['#6f8a45', '#6f8a45', '#7f9a55']; gl.uniform3fv(u.uCa, rgb(L.a || '#8aa35c')); gl.uniform3fv(u.uCb, rgb(L.b || '#6f8a45')); gl.uniform3fv(u.uCt, rgb(t[0])); gl.uniform3fv(u.uCt2, rgb(t[2])); }
     function shared(u, f, sh) {
       gl.uniform3fv(u.uSun, air.sun); gl.uniform3fv(u.uSunC, air.sunC); gl.uniform3fv(u.uSkyC, air.sky); gl.uniform3fv(u.uGndC, air.gnd); gl.uniform3fv(u.uFog, rgb(f.sky[1])); gl.uniform3fv(u.uEye, f.eye); gl.uniform1f(u.uFogK, f.fog || .0042); gl.uniform1f(u.uSnow, air.snow ? 1 : 0); gl.uniform1f(u.uNight, dark ? 1 : 0); gl.uniform1f(u.uTime, f.time || 0);
-      gl.uniformMatrix4fv(u.uSh, false, sh); gl.uniform1i(u.uShT, 3); gl.uniform1i(u.uNo, 0); gl.uniform1i(u.uF, 1); gl.uniform1i(u.uZ, 2); gl.uniform4f(u.uR, o.x0, o.z0, o.x1 - o.x0, o.z1 - o.z0); gl.uniform1f(u.uDeep, .34);
+      gl.uniformMatrix4fv(u.uSh, false, sh); gl.uniform1i(u.uShT, 3); gl.uniform1i(u.uNo, 0); gl.uniform1i(u.uF, 1); gl.uniform1i(u.uZ, 2); gl.uniform4f(u.uR, o.x0, o.z0, o.x1 - o.x0, o.z1 - o.z0); gl.uniform1f(u.uDeep, .34); gl.uniform1f(u.uTall, o.tall || 1); gl.uniform1f(u.uPushH, f.push ? Math.min(1, f.push[3] / HEAP) : 0); if (f.push) gl.uniform4f(u.uPush, f.push[0], f.push[1], Math.sin(f.push[2]), Math.cos(f.push[2]));
       var a = [], b = []; for (var i = 0; i < 4; i++) { var l = dark && f.lamps && f.lamps[i]; a.push.apply(a, l ? [l[0], l[1], l[2], l[3]] : [0, -99, 0, 1]); b.push.apply(b, l ? l[4] : [0, 0, 0]); } gl.uniform4fv(u.uPt, a); gl.uniform3fv(u.uPtC, b);
     }
     return api;

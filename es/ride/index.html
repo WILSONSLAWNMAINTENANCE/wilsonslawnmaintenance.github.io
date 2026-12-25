@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="/give/give.css">
 <link rel="stylesheet" href="/site.css">
 <title>El paseo · Wilson's Lawn</title>
-<meta name="description" content="Un paseo desde el asiento de la podadora y de la camioneta quitanieves: un césped crecido hasta que queda cortado, y luego una entrada nevada hasta que queda libre, paso a paso.">
+<meta name="description" content="Maneje la podadora por todo un césped y despeje un estacionamiento con la camioneta quitanieves. O vea los dos trabajos en cinco pasos, desde el asiento del conductor.">
 <link rel="canonical" href="https://wilsonslawnmaintenance.github.io/es/ride/">
 <link rel="alternate" hreflang="en" href="https://wilsonslawnmaintenance.github.io/ride/">
 <link rel="alternate" hreflang="es" href="https://wilsonslawnmaintenance.github.io/es/ride/">
@@ -21,7 +21,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://wilsonslawnmaintenance.github.io/es/ride/">
 <meta property="og:title" content="El paseo · Wilson's Lawn Maintenance">
-<meta property="og:description" content="Un paseo desde el asiento de la podadora y de la camioneta quitanieves: un césped crecido hasta que queda cortado, y luego una entrada nevada hasta que queda libre, paso a paso.">
+<meta property="og:description" content="Maneje la podadora por todo un césped y despeje un estacionamiento con la camioneta quitanieves. O vea los dos trabajos en cinco pasos, desde el asiento del conductor.">
 </head>
 <body data-page="ride">
 <a class="skip" href="#main">Ir al contenido</a>
@@ -39,30 +39,65 @@
 <section class="ride" id="ride" aria-labelledby="ride-h">
   <div class="ride-top">
     <h1 id="ride-h">Súbase</h1>
-    <p>De crecido a cortado, y de cubierto de nieve a despejado, desde el asiento del conductor.</p>
+    <p>Corte todo el césped y después despeje el estacionamiento. O véalo en cinco pasos, desde el asiento del conductor.</p>
     <a class="btn" id="ride-leave" href="/es/"><svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>Salir del paseo</a>
   </div>
-  <div class="ride-stage" id="ride-stage" tabindex="0" role="application" aria-label="El paseo. Arriba o W avanza, abajo o S retrocede, izquierda y derecha giran, Escape sale." aria-describedby="ride-help">
-    <canvas id="ride-lawn" class="ride-canvas" aria-hidden="true"></canvas>
-    <canvas id="ride-snow" class="ride-canvas" aria-hidden="true"></canvas>
-    <div class="ride-words" id="ride-words" aria-live="polite"></div>
+  <div class="ride-stage" id="ride-box">
+    <div class="ride-wheel" id="ride-stage" tabindex="0" role="application" aria-label="El paseo. Arriba o W avanza, abajo o S retrocede, izquierda y derecha giran, H muestra cómo se maneja, Escape sale." aria-describedby="ride-help">
+      <canvas id="ride-free-lawn" class="ride-canvas" aria-hidden="true"></canvas>
+      <canvas id="ride-free-snow" class="ride-canvas" aria-hidden="true"></canvas>
+      <canvas id="ride-lawn" class="ride-canvas" aria-hidden="true"></canvas>
+      <canvas id="ride-snow" class="ride-canvas" aria-hidden="true"></canvas>
+    </div>
+    <div class="ride-card" id="ride-card" role="group" aria-labelledby="ride-card-h">
+      <h2 id="ride-card-h">Cómo se maneja</h2>
+      <div class="ride-keys">
+        <p><kbd>W</kbd> <kbd>↑</kbd> <span>Avanzar</span></p>
+        <p><kbd>S</kbd> <kbd>↓</kbd> <span>Retroceder</span></p>
+        <p><kbd>A</kbd> <kbd>←</kbd> <span>Izquierda</span></p>
+        <p><kbd>D</kbd> <kbd>→</kbd> <span>Derecha</span></p>
+        <p><kbd>Shift</kbd> <span>Lento y preciso</span></p>
+      </div>
+      <p class="ride-touch">Mantenga presionados los botones redondos del dibujo: el pulgar izquierdo gira, el derecho avanza y retrocede.</p>
+      <p class="for-lawn">La podadora gira en el mismo sitio, la vuelta completa. Corte todo el césped: lo cortado queda cortado, y el mapa pequeño muestra lo que falta.</p>
+      <p class="for-snow">La camioneta solo gira mientras rueda. Empuje la nieve hasta pasar el borde del estacionamiento; después retroceda y gire para alinear la próxima pasada.</p>
+      <div class="btns"><button type="button" class="btn primary" id="ride-start">Arrancar</button><button type="button" class="btn" id="ride-tour">Verlo en cinco pasos</button></div>
+    </div>
+    <div class="ride-words ride-mine"><h2 id="ride-name">&nbsp;</h2><p class="ride-count" id="ride-count"></p><span class="yard-track" aria-hidden="true"><span id="ride-done"></span></span><p class="ride-hint" id="ride-hint"></p></div>
+    <div class="ride-words ride-told" id="ride-words" aria-live="polite"></div>
+    <div class="ride-side">
+      <button type="button" class="btn" id="ride-how" aria-expanded="true" aria-controls="ride-card"><svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.4"/><path d="M12 14.4V21"/><path d="M9.7 11.4 3.2 9.6"/><path d="m14.3 11.4 6.5-1.8"/></svg>Cómo se maneja</button>
+      <canvas class="ride-map" id="ride-map" aria-hidden="true"></canvas>
+    </div>
+    <div class="ride-pads ride-pads-l"><button type="button" data-pad="l" aria-label="Girar a la izquierda"><svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></button><button type="button" data-pad="r" aria-label="Girar a la derecha"><svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button></div>
+    <div class="ride-pads ride-pads-r"><button type="button" data-pad="u" aria-label="Avanzar"><svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg></button><button type="button" data-pad="d" aria-label="Retroceder"><svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg></button></div>
+    <p class="sr" id="ride-live" aria-live="polite"></p>
   </div>
   <div class="ride-bar">
+    <div class="ride-picks">
     <div class="yard-seasons" role="group" aria-label="Qué paseo">
       <button type="button" data-half-pick="lawn" aria-pressed="true">Césped</button><button type="button" data-half-pick="snow" aria-pressed="false">Nieve</button>
+    </div>
+    <div class="yard-seasons" role="group" aria-label="Cómo pasear">
+      <button type="button" data-mode-pick="free" aria-pressed="true">Manejar</button><button type="button" data-mode-pick="steps" aria-pressed="false">Cinco pasos</button>
+    </div>
     </div>
     <div class="ride-steps" role="group" aria-label="Los pasos"><span class="ride-track" aria-hidden="true"><span id="ride-fill"></span></span><button type="button" data-stop aria-label="Ir al paso 1">1</button><button type="button" data-stop aria-label="Ir al paso 2">2</button><button type="button" data-stop aria-label="Ir al paso 3">3</button><button type="button" data-stop aria-label="Ir al paso 4">4</button><button type="button" data-stop aria-label="Ir al paso 5">5</button></div>
     <div class="ride-do">
       <button type="button" class="btn" id="ride-pause" aria-pressed="false">Parar la nevada</button>
       <button type="button" class="btn" id="ride-back">Un paso atrás</button>
-      <button type="button" class="btn primary" id="ride-on">Arrancar</button>
+      <button type="button" class="btn primary" id="ride-on">Seguir</button>
+      <button type="button" class="btn" id="ride-view">Desde el asiento</button>
+      <button type="button" class="btn" id="ride-again">Que vuelva a crecer</button>
+      <button type="button" class="btn" id="ride-finish">Terminarlo por mí</button>
+      <button type="button" class="btn primary" id="ride-next" hidden>Ahora el estacionamiento</button>
       <a class="btn" id="ride-quote" href="/es/work/#quote" hidden>Prepare su cotización</a>
     </div>
-    <p class="yard-help" id="ride-help">Presione el botón y conduce hasta el paso siguiente. O presione Tab para llegar a la imagen y conduzca usted: <kbd>↑</kbd> o <kbd>W</kbd> avanza, <kbd>↓</kbd> o <kbd>S</kbd> retrocede, <kbd>←</kbd> <kbd>→</kbd> giran, <kbd>Shift</kbd> es lento. <span id="ride-still"></span></p>
+    <p class="yard-help" id="ride-help"><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> o las flechas manejan, <kbd>Shift</kbd> va lento, <kbd>H</kbd> muestra otra vez cómo se maneja, <kbd>Esc</kbd> sale. En una pantalla táctil, mantenga presionados los botones redondos del dibujo. <span id="ride-still"></span></p>
   </div>
 </section>
 <div class="ride-list">
-  <h2>El mismo paseo en palabras</h2>
+  <h2>Los cinco pasos en palabras</h2>
   <p class="under">El dibujo no es la casa de nadie. Cada consejo viene de la guía a la que enlaza, donde se nombra la página pública de donde salió.</p>
   <h2 class="ride-h">En la podadora</h2>
   <ol class="steps" id="steps-lawn">
@@ -98,6 +133,8 @@
 <script src="/cookie/remembers.js"></script>
 <script src="/cookie/cookie.js"></script>
 <script src="/yard/scene3d.js"></script>
+<script src="/ride/drive.js"></script>
+<script src="/ride/free.js"></script>
 <script src="/ride/ride.js"></script>
 <script src="/nav/nav.js"></script>
 </body>

@@ -14,7 +14,7 @@ No person can be seen in any of the nine (looked at one by one, 24 December 2026
 `black-mulch-ring-old-tree` · `mulch-bed-boulder-crabapple-in-bloom` · `patio-retaining-wall-gazebo-mulch` ·
 `firewood-split-and-stacked-close` · `firewood-stacks-at-the-woods-edge` · `snow-plow-truck-clearing-a-lot`
 
-The yard on the front page is a drawing made by `yard/yard.js`. It is nobody's house. So are the lawn, the drive and the house of `/ride/`. The mower and the truck are drawn after the two photographs above that show the business's own: a red-decked zero-turn, and a dark pickup with a yellow plow. No maker's name or badge is drawn.
+The yard on the front page is a drawing made by `yard/yard.js`. It is nobody's house. So are the lawns, the drive, the house, the parking lot and the shop front of `/ride/`; the shop front carries no name. The mower and the truck are drawn after the two photographs above that show the business's own: a red-decked zero-turn, and a dark pickup with a yellow plow. No maker's name or badge is drawn.
 
 ## Words about the business
 
